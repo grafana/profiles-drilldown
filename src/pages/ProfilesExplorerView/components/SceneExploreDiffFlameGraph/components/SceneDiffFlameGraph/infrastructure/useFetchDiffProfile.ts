@@ -2,6 +2,10 @@ import { TimeRange } from '@grafana/data';
 import { useMaxNodesFromUrl } from '@shared/domain/url-params/useMaxNodesFromUrl';
 import { useQuery } from '@tanstack/react-query';
 
+import {
+  ProfileSelection,
+  ProjectionSnapshot,
+} from '../../../../../infrastructure/profile-projections/createProfileProjectionSource';
 import { DataSourceProxyClientBuilder } from '../../../../../infrastructure/series/http/DataSourceProxyClientBuilder';
 import { DiffProfileApiClient } from './DiffProfileApiClient';
 
@@ -53,12 +57,19 @@ export function useFetchDiffProfile({
         maxNodes,
       };
 
+      const snapshot: ProjectionSnapshot | undefined = (() => {
+        const left = toProfileSelection(baselineQuery, baselineTimeRange);
+        const right = toProfileSelection(comparisonQuery, comparisonTimeRange);
+        return left && right ? { dataSourceUid, left, right } : undefined;
+      })();
+
       return diffProfileApiClient.get(params).then((json) => ({
         profile: {
           version: json.version,
           flamebearer: json.flamebearer,
           metadata: json.metadata,
         },
+        snapshot,
       }));
     },
   });
@@ -68,5 +79,18 @@ export function useFetchDiffProfile({
     error: diffProfileApiClient.isAbortError(error) ? null : error,
     ...data,
     refetch,
+  };
+}
+
+function toProfileSelection(query: string, timeRange: TimeRange): ProfileSelection | undefined {
+  const selectorStart = query.indexOf('{');
+  if (selectorStart <= 0) {
+    return undefined;
+  }
+  return {
+    profileTypeId: query.slice(0, selectorStart),
+    labelSelector: query.slice(selectorStart),
+    start: timeRange.from.unix() * 1000,
+    end: timeRange.to.unix() * 1000,
   };
 }

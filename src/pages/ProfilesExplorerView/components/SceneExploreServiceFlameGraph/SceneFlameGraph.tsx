@@ -1,9 +1,10 @@
 import { css } from '@emotion/css';
-import { createTheme, GrafanaTheme2, LoadingState, TimeRange } from '@grafana/data';
+import { createTheme, DataFrame, GrafanaTheme2, LoadingState, PanelData, TimeRange } from '@grafana/data';
 import { FlameGraph, Props as FlameGraphProps } from '@grafana/flamegraph';
 import { t, Trans } from '@grafana/i18n';
 import {
   SceneComponentProps,
+  sceneGraph,
   SceneObjectBase,
   SceneObjectState,
   SceneQueryRunner,
@@ -24,9 +25,15 @@ import { Unsubscribable } from 'rxjs';
 
 import { useBuildPyroscopeQuery } from '../../domain/useBuildPyroscopeQuery';
 import { useGrafanaAssistant } from '../../domain/useGrafanaAssistant';
+import { ProfilesDataSourceVariable } from '../../domain/variables/ProfilesDataSourceVariable';
 import { getSceneVariableValue } from '../../helpers/getSceneVariableValue';
 import { deferSceneQueryRunnerRun } from '../../infrastructure/deferSceneQueryRunnerRun';
 import { buildFlameGraphQueryRunner } from '../../infrastructure/flame-graph/buildFlameGraphQueryRunner';
+import {
+  createProfileProjectionSource,
+  ProjectionSnapshot,
+} from '../../infrastructure/profile-projections/createProfileProjectionSource';
+import { useFunctionProjections } from '../../infrastructure/profile-projections/useFunctionProjections';
 import { PYROSCOPE_DATA_SOURCE } from '../../infrastructure/pyroscope-data-sources';
 import { AIButton } from '../SceneAiPanel/components/AiButton/AIButton';
 import { SceneAiPanel } from '../SceneAiPanel/SceneAiPanel';
@@ -47,6 +54,7 @@ interface SceneFlameGraphState extends SceneObjectState {
   $timeRange?: SceneTimeRange;
   $data: SceneQueryRunner;
   lastTimeRange?: TimeRange;
+  lastProfile?: { frame: DataFrame; snapshot: ProjectionSnapshot };
   exportMenu: SceneExportMenu;
   aiPanel: SceneAiPanel;
   functionDetailsPanel: SceneFunctionDetailsPanel;
@@ -85,9 +93,13 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
         dataSubscription.unsubscribe();
       }
 
-      dataSubscription = newState.$data?.subscribeToState((newDataState) => {
+      const runner = newState.$data;
+      dataSubscription = runner?.subscribeToState((newDataState) => {
         if (newDataState.data?.state === LoadingState.Done) {
-          this.setState({ lastTimeRange: newDataState.data.timeRange });
+          this.setState({
+            lastTimeRange: newDataState.data.timeRange,
+            lastProfile: buildLastProfile(runner, newDataState.data),
+          });
         }
       });
     });
@@ -119,8 +131,16 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
 
     const [maxNodes] = useMaxNodesFromUrl();
     const { settings } = useFetchPluginSettings();
-    const { $timeRange, $data, lastTimeRange, exportMenu, aiPanel, functionDetailsPanel, createRecordingRuleModal } =
-      this.useState();
+    const {
+      $timeRange,
+      $data,
+      lastTimeRange,
+      lastProfile,
+      exportMenu,
+      aiPanel,
+      functionDetailsPanel,
+      createRecordingRuleModal,
+    } = this.useState();
 
     useEffect(() => {
       const runner = buildFlameGraphQueryRunner({
@@ -146,6 +166,25 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
 
     const query = useBuildPyroscopeQuery(this, 'filters');
 
+    const dataSourceUid = sceneGraph.findByKeyAndType(this, 'dataSource', ProfilesDataSourceVariable).useState()
+      .value as string;
+    const projectionsEnabled = useFunctionProjections(dataSourceUid);
+    const projectionSource = useMemo(
+      () =>
+        projectionsEnabled &&
+        lastProfile &&
+        lastProfile.frame === profileData &&
+        lastProfile.snapshot.dataSourceUid === dataSourceUid
+          ? createProfileProjectionSource(lastProfile.snapshot)
+          : undefined,
+      [projectionsEnabled, lastProfile, profileData, dataSourceUid]
+    );
+    useEffect(() => {
+      if (isFetchingProfileData) {
+        projectionSource?.retire();
+      }
+    }, [isFetchingProfileData, projectionSource]);
+
     return {
       data: {
         title: this.buildTitle(),
@@ -153,6 +192,7 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
         isFetchingProfileData,
         hasProfileData,
         profileData,
+        projectionSource,
         spanSelector,
         fetchProfileError,
         settings,
@@ -304,6 +344,7 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
               }
               keepFocusOnDataChange
               enableNewUI={true}
+              projectionSource={data.projectionSource}
             />
           )}
         </Panel>
@@ -332,6 +373,29 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
         />
       </div>
     );
+  };
+}
+
+function buildLastProfile(runner: SceneQueryRunner, data: PanelData): SceneFlameGraphState['lastProfile'] {
+  const frame = data.series[0];
+  const query = runner.state.queries[0];
+  if (!frame || !query?.profileTypeId || !query.labelSelector || query.stackTraceSelector) {
+    return undefined;
+  }
+
+  return {
+    frame,
+    snapshot: {
+      dataSourceUid: sceneGraph.interpolate(runner, runner.state.datasource?.uid ?? ''),
+      left: {
+        profileTypeId: sceneGraph.interpolate(runner, query.profileTypeId),
+        labelSelector: sceneGraph.interpolate(runner, query.labelSelector),
+        start: data.timeRange.from.valueOf(),
+        end: data.timeRange.to.valueOf(),
+        spanSelector: query.spanSelector,
+        profileIdSelector: query.profileIdSelector,
+      },
+    },
   };
 }
 

@@ -24,6 +24,8 @@ import { getExportFilename } from '../../../../domain/getExportFilename';
 import { useBuildPyroscopeQuery } from '../../../../domain/useBuildPyroscopeQuery';
 import { useGrafanaAssistant } from '../../../../domain/useGrafanaAssistant';
 import { getSceneVariableValue } from '../../../../helpers/getSceneVariableValue';
+import { createProfileProjectionSource } from '../../../../infrastructure/profile-projections/createProfileProjectionSource';
+import { useFunctionProjections } from '../../../../infrastructure/profile-projections/useFunctionProjections';
 import { AnalyzeDiffFlameGraph } from '../../../AnalyzeDiffFlameGraph';
 import { AIButton } from '../../../SceneAiPanel/components/AiButton/AIButton';
 import { SceneAiPanel } from '../../../SceneAiPanel/SceneAiPanel';
@@ -89,6 +91,7 @@ export class SceneDiffFlameGraph extends SceneObjectBase<SceneDiffFlameGraphStat
       isFetching,
       error: fetchProfileError,
       profile,
+      snapshot,
     } = useFetchDiffProfile({
       enabled: isDiffQueryEnabled,
       dataSourceUid,
@@ -129,6 +132,20 @@ export class SceneDiffFlameGraph extends SceneObjectBase<SceneDiffFlameGraphStat
       });
     };
 
+    const projectionsEnabled = useFunctionProjections(dataSourceUid);
+    const projectionSource = useMemo(
+      () =>
+        projectionsEnabled && snapshot && snapshot.dataSourceUid === dataSourceUid
+          ? createProfileProjectionSource(snapshot)
+          : undefined,
+      [projectionsEnabled, snapshot, dataSourceUid]
+    );
+    useEffect(() => {
+      if (isFetching) {
+        projectionSource?.retire();
+      }
+    }, [isFetching, projectionSource]);
+
     return {
       data: {
         title: this.buildTitle(),
@@ -138,6 +155,7 @@ export class SceneDiffFlameGraph extends SceneObjectBase<SceneDiffFlameGraphStat
         shouldDisplayFlamegraph,
         hasMissingSelections,
         profile: profile as FlamebearerProfile,
+        projectionSource,
         settings,
         copyGcxCommands,
         ai: {
@@ -252,6 +270,7 @@ export class SceneDiffFlameGraph extends SceneObjectBase<SceneDiffFlameGraphStat
               /** Grafana assistant does not support diff flame graphs yet, we will use LLM plugin if enabled */
               showAnalyzeWithAssistant={false}
               onCopyGcxCommands={data.copyGcxCommands}
+              projectionSource={data.projectionSource}
             />
           )}
         </Panel>

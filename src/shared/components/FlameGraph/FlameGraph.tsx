@@ -1,5 +1,5 @@
 import { createTheme } from '@grafana/data';
-import { FlameGraph as GrafanaFlameGraph, Props } from '@grafana/flamegraph';
+import { FlameGraph as GrafanaFlameGraph, ProfileProjectionSource, Props } from '@grafana/flamegraph';
 import { useTheme2 } from '@grafana/ui';
 import React, { memo, useMemo } from 'react';
 
@@ -16,6 +16,7 @@ type FlameGraphProps = {
   collapsedFlamegraphs?: boolean;
   getExtraContextMenuButtons?: Props['getExtraContextMenuButtons'];
   showAnalyzeWithAssistant?: boolean;
+  projectionSource?: ProfileProjectionSource;
 };
 
 function FlameGraphComponent({
@@ -27,6 +28,7 @@ function FlameGraphComponent({
   collapsedFlamegraphs,
   getExtraContextMenuButtons,
   showAnalyzeWithAssistant,
+  projectionSource,
 }: FlameGraphProps) {
   const { isLight } = useTheme2();
   const getTheme = () => createTheme({ colors: { mode: isLight ? 'light' : 'dark' } });
@@ -59,6 +61,7 @@ function FlameGraphComponent({
       keepFocusOnDataChange
       showAnalyzeWithAssistant={showAnalyzeWithAssistant}
       enableNewUI={true}
+      projectionSource={projectionSource}
     />
   );
 }
