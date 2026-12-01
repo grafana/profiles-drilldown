@@ -85,7 +85,7 @@
     "@grafana/sign-plugin": "4.0.0",
     "@grafana/tsconfig": "2.0.1",
     "@openfeature/web-sdk": "1.10.0",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.65.1",
     "@stylistic/eslint-plugin": "5.10.0",
     "@swc/core": "1.16.22",
     "@swc/helpers": "0.5.24",
