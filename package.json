@@ -120,7 +120,7 @@
     "imports-loader": "5.0.0",
     "intersection-observer": "0.12.2",
     "jest": "30.5.0",
-    "jest-canvas-mock": "2.5.2",
+    "jest-canvas-mock": "2.5.8",
     "jest-css-modules-transform": "4.4.2",
     "jest-environment-jsdom": "30.5.0",
     "knip": "6.39.0",
