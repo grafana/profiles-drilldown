@@ -220,8 +220,8 @@ importers:
         specifier: 6.11.0
         version: 6.11.0(webpack@5.109.2)
       diagnostics-webpack-plugin:
-        specifier: 1.0.1
-        version: 1.0.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.2)(webpack@5.109.2)
+        specifier: 1.1.4
+        version: 1.1.4(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.2)(webpack@5.109.2)
       dotenv:
         specifier: 16.6.1
         version: 16.6.1
@@ -3204,15 +3204,15 @@ packages:
     resolution: {integrity: sha512-TLz+x/vEXm/Y7P7wn1EJFNLxYpUD4TgMosxY6fAVJUnJMbupHBOncxyWUG9OpTaH9EBD7uFI5LfEgmMOc54DsA==}
     engines: {node: '>=8'}
 
-  diagnostics-webpack-plugin@1.0.1:
-    resolution: {integrity: sha512-Szi3NrBxQRZP/KvMTDMoQgPAtuVbUI3tQdPbz94YdALVoqDRZ9/3NBO6sE8QAJd6L9ceBcAgZ1I0wNxULRWWng==}
+  diagnostics-webpack-plugin@1.1.4:
+    resolution: {integrity: sha512-dPHkwiP/+4dKmT+UTVTlwP97ujdrUdTcnwYecIKiRBPdvjjXLbLvbye8lYcSkj0essqOfiGV4DbSKw0t6IaktQ==}
     engines: {node: '>= 22.12.0'}
     peerDependencies:
       '@biomejs/biome': ^2.0.0
       eslint: ^9.0.0 || ^10.0.0
       oxlint: ^1.0.0
-      stylelint: ^17.0.0
-      typescript: ^5.0.0 || ^6.0.0
+      stylelint: ^17.0.0 || ^18.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.1.0-0
       webpack: ^5.106.0
     peerDependenciesMeta:
       '@biomejs/biome':
@@ -9798,7 +9798,7 @@ snapshots:
 
   detect-newline@3.1.0: {}
 
-  diagnostics-webpack-plugin@1.0.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.2)(webpack@5.109.2):
+  diagnostics-webpack-plugin@1.1.4(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.2)(webpack@5.109.2):
     dependencies:
       jest-worker: 30.5.1
       picomatch: 4.0.7

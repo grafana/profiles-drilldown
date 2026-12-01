@@ -105,7 +105,7 @@
     "@typescript-eslint/parser": "8.67.0",
     "copy-webpack-plugin": "14.0.0",
     "css-loader": "6.11.0",
-    "diagnostics-webpack-plugin": "1.0.1",
+    "diagnostics-webpack-plugin": "1.1.4",
     "dotenv": "16.6.1",
     "eslint": "9.39.5",
     "eslint-config-prettier": "10.1.9",
