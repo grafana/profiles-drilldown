@@ -46,4 +46,4 @@ overrides:
   '@hono/node-server': '>=2.1.6'
   hono: '>=4.13.16'
 minimumReleaseAgeExclude:
-  - '@grafana/plugin-compat@0.9.0'
+  - '@grafana/plugin-compat@0.13.0'
