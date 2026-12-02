@@ -3,6 +3,7 @@ import { quoteLabelName } from '@shared/components/QueryBuilder/domain/helpers/q
 
 import { PYROSCOPE_DATA_SOURCE } from '../pyroscope-data-sources';
 import { withPreventInvalidQuery } from '../withPreventInvalidQuery';
+import { TIMELINE_SOURCE } from './TimelineDataSource';
 import { TimeSeriesQueryRunnerParams } from './TimeSeriesQueryRunnerParams';
 
 export type TimeSeriesQuery = {
@@ -28,7 +29,7 @@ export function buildTimeSeriesQueryRunner(
     .join(',');
 
   const queryRunner = new SceneQueryRunner({
-    datasource: PYROSCOPE_DATA_SOURCE,
+    datasource: includeExemplars ? PYROSCOPE_DATA_SOURCE : TIMELINE_SOURCE,
     queries: [
       {
         refId: `${profileMetricId || '$profileMetricId'}-${selector}-${groupBy?.label || 'no-group-by'}`,
@@ -38,6 +39,7 @@ export function buildTimeSeriesQueryRunner(
         groupBy: groupBy?.label ? [groupBy.label] : [],
         limit,
         includeExemplars,
+        sourceUid: '$dataSource',
       },
     ],
   });

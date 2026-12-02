@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react';
 import { formatSeriesResponse } from 'src/pages/ProfilesExplorerView/infrastructure/series/http/formatSeriesResponse';
 
 import packageJson from '../../../../package.json';
-import { MetadataQuery, MetadataResult, QuerySession } from './QuerySession';
+import { MetadataQuery, MetadataResult, QuerySession, TimelineRequest, TimelineWindow } from './QuerySession';
 import { queryToMatchers } from './queryToMatchers';
 
 type LabelsOptions = { dataSourceUid: string; query: string; from: number; to: number };
@@ -79,6 +79,22 @@ export class DrilldownQuerySession {
       });
     }
     return promise;
+  }
+
+  async timeline(uid: string, request: TimelineRequest, signal: AbortSignal, window: (value: TimelineWindow) => void) {
+    if (!this.active) {
+      throw new DOMException('Drilldown is inactive', 'AbortError');
+    }
+    this.selectDataSource(uid);
+    const generation = this.generation;
+    return this.limit(() => {
+      signal.throwIfAborted();
+      if (generation !== this.generation) {
+        throw new DOMException('Timeline superseded', 'AbortError');
+      }
+      this.session ??= new QuerySession(uid, packageJson.version);
+      return this.session.timeline(request, signal, window);
+    });
   }
 
   async series(dataSourceUid: string, from: number, to: number, matchers: string[]) {

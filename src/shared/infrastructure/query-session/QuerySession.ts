@@ -14,6 +14,23 @@ export type MetadataResult = {
   labelsSet: Array<{ labels: Array<{ name: string; value: string }> }>;
 };
 
+export type TimelineRequest = {
+  profile_typeID: string;
+  label_selector: string;
+  start: string;
+  end: string;
+  step: number;
+  group_by?: string[];
+  limit?: string;
+};
+export type TimelineWindow = {
+  ranking_changed?: boolean;
+  series?: Array<{
+    labels?: Array<{ name: string; value: string }>;
+    points?: Array<{ timestamp: string; value?: number }>;
+  }>;
+};
+
 type Pending = {
   rootId: string;
   result: MetadataResult;
@@ -108,6 +125,37 @@ export class QuerySession {
     });
   }
 
+  private timelines = new Map<string, { window: (value: TimelineWindow) => void; finish: (error?: Error) => void }>();
+
+  async timeline(
+    request: TimelineRequest,
+    signal: AbortSignal,
+    window: (value: TimelineWindow) => void
+  ): Promise<void> {
+    signal.throwIfAborted();
+    await this.waitForOpen(signal);
+    signal.throwIfAborted();
+    const id = String(++this.sequence);
+    return new Promise((resolve, reject) => {
+      const finish = (error?: Error) => {
+        this.timelines.delete(id);
+        signal.removeEventListener('abort', abort);
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
+      };
+      const abort = () => {
+        this.cancel(id);
+        finish(new DOMException('Timeline cancelled', 'AbortError'));
+      };
+      this.timelines.set(id, { window, finish });
+      signal.addEventListener('abort', abort, { once: true });
+      this.send({ id, select_series: request });
+    });
+  }
+
   private waitForOpen(signal?: AbortSignal): Promise<void> {
     const opening = this.open();
     if (!signal) {
@@ -162,6 +210,17 @@ export class QuerySession {
       }
       this.epoch = frame.table_reset.epoch;
       this.strings = [];
+      return;
+    }
+    const timeline = this.timelines.get(frame.id);
+    if (timeline) {
+      if (frame.timeline) {
+        timeline.window(frame.timeline);
+      } else if (frame.error) {
+        timeline.finish(new Error(`${frame.error.code}: ${frame.error.message}`));
+      } else if (frame.complete) {
+        timeline.finish();
+      }
       return;
     }
     const pending = this.pending.get(frame.id);
@@ -236,6 +295,9 @@ export class QuerySession {
       pending.reject(error);
     }
     this.pending.clear();
+    for (const timeline of this.timelines.values()) {
+      timeline.finish(error);
+    }
     this.strings = [];
     this.epoch = 0;
   }

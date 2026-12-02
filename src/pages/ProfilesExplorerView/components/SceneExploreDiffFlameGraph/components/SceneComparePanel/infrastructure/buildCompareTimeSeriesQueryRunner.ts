@@ -1,6 +1,6 @@
 import { SceneQueryRunner } from '@grafana/scenes';
 
-import { PYROSCOPE_DATA_SOURCE } from '../../../../../infrastructure/pyroscope-data-sources';
+import { TIMELINE_SOURCE } from '../../../../../infrastructure/timeseries/TimelineDataSource';
 import { withPreventInvalidQuery } from '../../../../../infrastructure/withPreventInvalidQuery';
 
 export function buildCompareTimeSeriesQueryRunner({
@@ -9,10 +9,11 @@ export function buildCompareTimeSeriesQueryRunner({
   filterKey: 'filtersBaseline' | 'filtersComparison';
 }) {
   const queryRunner = new SceneQueryRunner({
-    datasource: PYROSCOPE_DATA_SOURCE,
+    datasource: TIMELINE_SOURCE,
     queries: [
       {
         refId: `$profileMetricId-$serviceName-${filterKey}}`,
+        sourceUid: '$dataSource',
         queryType: 'metrics',
         profileTypeId: '$profileMetricId',
         labelSelector: `{service_name="$serviceName"\${${filterKey}.filterExpressionWithLeadingComma}}`,

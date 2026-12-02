@@ -57,6 +57,7 @@ import { SpanSelectorVariable } from '../../domain/variables/SpanSelectorVariabl
 import { getKgSceneProps } from '../../helpers/kgAnnotations';
 import { FavoritesDataSource } from '../../infrastructure/favorites/FavoritesDataSource';
 import { LabelsDataSource } from '../../infrastructure/labels/LabelsDataSource';
+import { TimelineDataSource } from '../../infrastructure/timeseries/TimelineDataSource';
 import { SeriesDataSource } from '../../infrastructure/series/SeriesDataSource';
 import { SceneLayoutSwitcher } from '../SceneByVariableRepeaterGrid/components/SceneLayoutSwitcher';
 import { SceneNoDataSwitcher } from '../SceneByVariableRepeaterGrid/components/SceneNoDataSwitcher';
@@ -344,6 +345,7 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     // wrapped in a try-catch to prevent error when registered twice, which can easily happen if we go back & forth to the Profiles Explorer page
     try {
       sceneUtils.registerRuntimeDataSource({ dataSource: new SeriesDataSource() });
+      sceneUtils.registerRuntimeDataSource({ dataSource: new TimelineDataSource() });
       sceneUtils.registerRuntimeDataSource({ dataSource: new FavoritesDataSource() });
       sceneUtils.registerRuntimeDataSource({ dataSource: new LabelsDataSource() });
     } catch (error) {
