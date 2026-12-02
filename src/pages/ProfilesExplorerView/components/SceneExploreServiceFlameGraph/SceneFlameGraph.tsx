@@ -9,7 +9,7 @@ import {
   SceneQueryRunner,
   SceneTimeRange,
 } from '@grafana/scenes';
-import { Spinner, useStyles2, useTheme2 } from '@grafana/ui';
+import { Icon, Spinner, useStyles2, useTheme2 } from '@grafana/ui';
 import { useMaxNodesFromUrl } from '@shared/domain/url-params/useMaxNodesFromUrl';
 import { useToggleSidePanel } from '@shared/domain/useToggleSidePanel';
 import { useFlagMetricsFromProfiles } from '@shared/infrastructure/featureFlags/featureFlags';
@@ -19,7 +19,7 @@ import { DomainHookReturnValue } from '@shared/types/DomainHookReturnValue';
 import { InlineBanner } from '@shared/ui/InlineBanner';
 import { Panel } from '@shared/ui/Panel/Panel';
 import { PyroscopeLogo } from '@shared/ui/PyroscopeLogo';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Unsubscribable } from 'rxjs';
 
 import { useBuildPyroscopeQuery } from '../../domain/useBuildPyroscopeQuery';
@@ -123,13 +123,28 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
       this.useState();
 
     useEffect(() => {
+      const prevRunner = this.state.$data;
+      const prevData = prevRunner?.state.data;
       const runner = buildFlameGraphQueryRunner({
         maxNodes,
         spanSelector,
         profileIdSelector,
       });
+      if (prevData?.series?.length) {
+        runner.setState({
+          data: {
+            ...prevData,
+            state: LoadingState.Loading,
+          },
+        });
+      }
+      prevRunner?.cancelQuery();
       this.setState({ $data: runner });
-      return deferSceneQueryRunnerRun(runner);
+      const cancelDefer = deferSceneQueryRunnerRun(runner);
+      return () => {
+        cancelDefer();
+        runner.cancelQuery();
+      };
     }, [$timeRange, maxNodes, spanSelector, profileIdSelector]);
 
     const $dataState = $data.useState();
@@ -142,19 +157,23 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
 
     const isFetchingProfileData = loadingState === LoadingState.Loading;
     const isStreamingPreview = loadingState === LoadingState.Streaming;
+    const isLoadComplete = loadingState === LoadingState.Done;
     const profileData = $dataState?.data?.series?.[0];
     const previewMeta = (profileData?.meta?.custom as FlameGraphPreviewMeta | undefined)?.isPreview
       ? (profileData?.meta?.custom as FlameGraphPreviewMeta)
       : undefined;
     const hasProfileData = Number(profileData?.length) > 1;
+    const isWaitingForInitialData = (loadingState === undefined || isFetchingProfileData) && !profileData;
 
     const query = useBuildPyroscopeQuery(this, 'filters');
 
     return {
       data: {
         title: this.buildTitle(),
-        isLoading: isFetchingProfileData,
+        isLoading: isFetchingProfileData || loadingState === undefined,
         isStreamingPreview,
+        isLoadComplete,
+        isWaitingForInitialData,
         previewMeta,
         isFetchingProfileData,
         hasProfileData,
@@ -234,20 +253,62 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
       }
     }, [isAiButtonDisabled, sidePanel]);
 
-    const panelTitle = useMemo(
-      () => (
-        <>
-          {data.title}
-          {(data.isLoading || data.isStreamingPreview) && <Spinner inline className={styles.spinner} />}
-          {data.isStreamingPreview && (
-            <span className={styles.previewBadge} data-testid="flame-graph-preview-badge">
-              <Trans i18nKey="flame-graph.preview-badge">Preview</Trans>
-            </span>
-          )}
-        </>
-      ),
-      [data.isLoading, data.isStreamingPreview, data.title, styles.previewBadge, styles.spinner]
-    );
+    const wasPendingRef = useRef(false);
+    const [showCompleteBadge, setShowCompleteBadge] = useState(false);
+
+    useEffect(() => {
+      if (data.isLoading || data.isStreamingPreview) {
+        wasPendingRef.current = true;
+        setShowCompleteBadge(false);
+        return;
+      }
+
+      if (data.isLoadComplete && wasPendingRef.current) {
+        wasPendingRef.current = false;
+        setShowCompleteBadge(true);
+        const timer = window.setTimeout(() => setShowCompleteBadge(false), 3000);
+        return () => window.clearTimeout(timer);
+      }
+      return undefined;
+    }, [data.isLoadComplete, data.isLoading, data.isStreamingPreview]);
+
+    const statusBadge = useMemo(() => {
+      if (data.isStreamingPreview) {
+        return (
+          <span className={styles.previewBadge} data-testid="flame-graph-preview-badge">
+            <Spinner inline size={12} />
+            <Trans i18nKey="flame-graph.preview-loading-full">Preview · Loading full profile…</Trans>
+          </span>
+        );
+      }
+
+      if (data.isLoading) {
+        return (
+          <span className={styles.loadingBadge} data-testid="flame-graph-loading-badge">
+            <Spinner inline size={12} />
+            <Trans i18nKey="flame-graph.loading-profile">Loading profile…</Trans>
+          </span>
+        );
+      }
+
+      if (showCompleteBadge) {
+        return (
+          <span className={styles.completeBadge} data-testid="flame-graph-complete-badge">
+            <Icon name="check" size="xs" />
+            <Trans i18nKey="flame-graph.complete-badge">Complete</Trans>
+          </span>
+        );
+      }
+
+      return null;
+    }, [
+      data.isLoading,
+      data.isStreamingPreview,
+      showCompleteBadge,
+      styles.completeBadge,
+      styles.loadingBadge,
+      styles.previewBadge,
+    ]);
 
     const extraContextMenuButtons: FlameGraphProps['getExtraContextMenuButtons'] = (clickedItemData, data) => {
       const ghButtons = gitHubIntegration.actions.getExtraFlameGraphMenuItems(clickedItemData, data);
@@ -264,7 +325,8 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
         <Panel
           dataTestId="flame-graph-panel"
           className={styles.flamegraphPanel}
-          title={panelTitle}
+          title={data.title}
+          titleItems={statusBadge}
           isLoading={data.isLoading}
           isStreaming={data.isStreamingPreview}
           headerActions={
@@ -299,7 +361,16 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
             />
           )}
 
-          {!data.fetchProfileError && (
+          {!data.fetchProfileError && data.isWaitingForInitialData && (
+            <div className={styles.initialLoadingState} data-testid="flame-graph-initial-loading">
+              <Spinner size="lg" />
+              <span>
+                <Trans i18nKey="flame-graph.fetching-profile-data">Loading profile data…</Trans>
+              </span>
+            </div>
+          )}
+
+          {!data.fetchProfileError && !data.isWaitingForInitialData && (
             <FlameGraph
               data={data.profileData as any}
               disableCollapsing={!data.settings?.collapsedFlamegraphs}
@@ -355,16 +426,56 @@ const getStyles = (theme: GrafanaTheme2) => ({
     min-width: 0;
     flex-grow: 1;
   `,
-  spinner: css`
-    margin-left: ${theme.spacing(1)};
-  `,
-  previewBadge: css`
-    margin-left: ${theme.spacing(1)};
-    padding: 0 ${theme.spacing(0.75)};
+  loadingBadge: css`
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: ${theme.spacing(0.75)};
+    margin-left: ${theme.spacing(0.5)};
+    padding: ${theme.spacing(0.25)} ${theme.spacing(1)};
     border-radius: ${theme.shape.radius.pill};
     background: ${theme.colors.secondary.main};
     color: ${theme.colors.text.secondary};
     font-size: ${theme.typography.bodySmall.fontSize};
     font-weight: ${theme.typography.fontWeightMedium};
+    white-space: nowrap;
+  `,
+  previewBadge: css`
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: ${theme.spacing(0.75)};
+    margin-left: ${theme.spacing(0.5)};
+    padding: ${theme.spacing(0.25)} ${theme.spacing(1)};
+    border-radius: ${theme.shape.radius.pill};
+    background: ${theme.colors.info.transparent};
+    color: ${theme.colors.info.text};
+    font-size: ${theme.typography.bodySmall.fontSize};
+    font-weight: ${theme.typography.fontWeightMedium};
+    white-space: nowrap;
+  `,
+  completeBadge: css`
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: ${theme.spacing(0.5)};
+    margin-left: ${theme.spacing(0.5)};
+    padding: ${theme.spacing(0.25)} ${theme.spacing(1)};
+    border-radius: ${theme.shape.radius.pill};
+    background: ${theme.colors.success.transparent};
+    color: ${theme.colors.success.text};
+    font-size: ${theme.typography.bodySmall.fontSize};
+    font-weight: ${theme.typography.fontWeightMedium};
+    white-space: nowrap;
+  `,
+  initialLoadingState: css`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: ${theme.spacing(1.5)};
+    min-height: 280px;
+    color: ${theme.colors.text.secondary};
+    font-size: ${theme.typography.body.fontSize};
   `,
 });

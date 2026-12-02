@@ -1,4 +1,5 @@
 import { MultiValueVariableState } from '@grafana/scenes';
+import { firstValueFrom, Subject } from 'rxjs';
 
 import { ProfileMetricVariable } from './ProfileMetricVariable';
 
@@ -32,6 +33,27 @@ describe('ProfileMetricVariable', () => {
       callIntercept(model, stateUpdate);
 
       expect(stateUpdate.value).toBeUndefined();
+    });
+  });
+
+  describe('non-blocking catalog refresh when profileMetricId is already set', () => {
+    it('completes validateAndUpdate immediately without setting loading=true and updates options in background', async () => {
+      const optionsStream = new Subject<Array<{ value: string; label: string }>>();
+      const model = new ProfileMetricVariable();
+      model.setState({ value: ProfileMetricVariable.DEFAULT_VALUE });
+      jest.spyOn(model, 'getValueOptions').mockReturnValue(optionsStream);
+
+      const validationResult = await firstValueFrom(model.validateAndUpdate());
+      expect(validationResult).toEqual({});
+      expect(model.state.loading).toBe(false);
+
+      optionsStream.next([{ value: ProfileMetricVariable.DEFAULT_VALUE, label: 'CPU' }]);
+      optionsStream.complete();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(model.state.options).toEqual([{ value: ProfileMetricVariable.DEFAULT_VALUE, label: 'CPU' }]);
+      expect(model.state.loading).toBe(false);
     });
   });
 });

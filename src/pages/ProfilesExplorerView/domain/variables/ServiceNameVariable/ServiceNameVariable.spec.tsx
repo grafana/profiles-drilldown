@@ -2,6 +2,7 @@ import { MultiValueVariable, MultiValueVariableState } from '@grafana/scenes';
 import { userStorage } from '@shared/infrastructure/userStorage';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
+import { firstValueFrom, Subject } from 'rxjs';
 
 import { ServiceNameVariable } from './ServiceNameVariable';
 
@@ -185,6 +186,50 @@ describe('ServiceNameVariable', () => {
       render(<ServiceNameVariable.Component model={model as unknown as ServiceNameComponentModel} />);
 
       expect(screen.queryByTestId('icon-exclamation-triangle')).not.toBeInTheDocument();
+    });
+
+    it('does not show the warning icon while background catalog refresh is in progress', () => {
+      const model = {
+        useState: () =>
+          ({
+            loading: false,
+            catalogLoading: true,
+            value: 'not-in-catalog',
+            options: [{ value: 'listed', label: 'Listed' }],
+            error: null,
+            serviceCatalogFetched: true,
+          } as MultiValueVariableState & { catalogLoading?: boolean; serviceCatalogFetched?: boolean }),
+        selectNewValue: jest.fn(),
+      };
+
+      render(<ServiceNameVariable.Component model={model as unknown as ServiceNameComponentModel} />);
+
+      expect(screen.queryByTestId('icon-exclamation-triangle')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('non-blocking catalog refresh when service value is already set', () => {
+    it('completes validateAndUpdate immediately without setting loading=true when value is set', async () => {
+      const optionsStream = new Subject<Array<{ value: string; label: string }>>();
+      const model = new ServiceNameVariable();
+      model.setState({ value: 'alertmanager/alertmanager' });
+      jest.spyOn(model, 'getValueOptions').mockReturnValue(optionsStream);
+
+      const validationResult = await firstValueFrom(model.validateAndUpdate());
+      expect(validationResult).toEqual({});
+      expect(model.state.loading).toBe(false);
+
+      optionsStream.next([
+        { value: 'alertmanager/alertmanager', label: 'alertmanager/alertmanager' },
+        { value: 'other/svc', label: 'other/svc' },
+      ]);
+      optionsStream.complete();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(model.state.options).toHaveLength(2);
+      expect(model.state.value).toBe('alertmanager/alertmanager');
+      expect(model.state.loading).toBe(false);
     });
   });
 });

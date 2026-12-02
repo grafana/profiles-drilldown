@@ -74,6 +74,8 @@ export function wireFlameGraphToDataFrame(
 }
 
 export class FlameGraphDataSource extends RuntimeDataSource {
+  private activeSceneRequests = new WeakMap<SceneObject, AbortController>();
+
   constructor() {
     super(FLAME_GRAPH_SOURCE.type, FLAME_GRAPH_SOURCE.uid);
   }
@@ -85,6 +87,8 @@ export class FlameGraphDataSource extends RuntimeDataSource {
       if (!scene) {
         throw new Error('Flame graph queries require a Drilldown scene');
       }
+      this.activeSceneRequests.get(scene)?.abort();
+      this.activeSceneRequests.set(scene, controller);
       const interpolate = (value: string) => sceneGraph.interpolate(scene, value);
       const target = request.targets[0] as FlameGraphTarget | undefined;
       if (!target || !target.profileTypeId) {
@@ -96,6 +100,8 @@ export class FlameGraphDataSource extends RuntimeDataSource {
       const profileTypeId = interpolate(target.profileTypeId);
       const spanSelector = target.spanSelector?.map(interpolate).filter(Boolean);
       const profileIdSelector = target.profileIdSelector?.map(interpolate).filter(Boolean);
+
+      subscriber.next({ state: LoadingState.Loading, data: [] });
 
       void getQuerySession(scene)
         .stacktraces(
@@ -132,6 +138,9 @@ export class FlameGraphDataSource extends RuntimeDataSource {
         )
         .then(
           (result) => {
+            if (controller.signal.aborted) {
+              return;
+            }
             const frame = wireFlameGraphToDataFrame(result.flamegraph, profileTypeId);
             frame.refId = target.refId;
             subscriber.next({
@@ -140,10 +149,19 @@ export class FlameGraphDataSource extends RuntimeDataSource {
             });
             subscriber.complete();
           },
-          (error) => subscriber.error(error)
+          (error) => {
+            if (!controller.signal.aborted) {
+              subscriber.error(error);
+            }
+          }
         );
 
-      return () => controller.abort();
+      return () => {
+        if (this.activeSceneRequests.get(scene) === controller) {
+          this.activeSceneRequests.delete(scene);
+        }
+        controller.abort();
+      };
     });
   }
 

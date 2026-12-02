@@ -388,9 +388,17 @@ export class SceneExploreServiceFlameGraph extends SceneObjectBase<SceneExploreS
   clearSpanProfileSelection() {
     this.syncingHeatmapSelection = true;
     try {
-      sceneGraph.findByKeyAndType(this, 'spanSelector', SpanSelectorVariable).reset();
-      sceneGraph.findByKeyAndType(this, 'profileIdSelector', ProfileIdSelectorVariable).reset();
-      this.state.body.setState({ $timeRange: undefined });
+      const spanSelectorVar = sceneGraph.findByKeyAndType(this, 'spanSelector', SpanSelectorVariable);
+      if (spanSelectorVar.state.value && spanSelectorVar.state.value !== 'undefined') {
+        spanSelectorVar.reset();
+      }
+      const profileIdSelectorVar = sceneGraph.findByKeyAndType(this, 'profileIdSelector', ProfileIdSelectorVariable);
+      if (profileIdSelectorVar.state.value && profileIdSelectorVar.state.value !== 'undefined') {
+        profileIdSelectorVar.reset();
+      }
+      if (this.state.body.state?.$timeRange !== undefined) {
+        this.state.body.setState({ $timeRange: undefined });
+      }
       this.state.spanHeatmap?.setState({
         selectedSpanId: undefined,
         selectedProfileId: undefined,

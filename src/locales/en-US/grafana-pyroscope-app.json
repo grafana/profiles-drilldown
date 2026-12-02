@@ -223,9 +223,12 @@
     }
   },
   "flame-graph": {
+    "complete-badge": "Complete",
     "error-loading-profile": "Error while loading profile data!",
     "explain-button": "Explain Flame Graph",
-    "preview-badge": "Preview",
+    "fetching-profile-data": "Loading profile data…",
+    "loading-profile": "Loading profile…",
+    "preview-loading-full": "Preview · Loading full profile…",
     "profile-id-selector": {
       "filter-label": "Filter label",
       "filter-operator": "Filter operator",

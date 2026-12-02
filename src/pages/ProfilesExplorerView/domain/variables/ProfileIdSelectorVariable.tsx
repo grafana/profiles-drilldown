@@ -9,7 +9,7 @@ export class ProfileIdSelectorVariable extends CustomVariable {
       key: 'profileIdSelector',
       name: 'profileIdSelector',
       label: PROFILE_ID_SELECTOR_LABEL_DEFAULT,
-      value: undefined,
+      value: '',
     });
 
     this.addActivationHandler(this.onActivate.bind(this));
@@ -20,6 +20,8 @@ export class ProfileIdSelectorVariable extends CustomVariable {
   }
 
   reset() {
-    this.setState({ value: undefined });
+    if (this.state.value !== '' && this.state.value !== undefined) {
+      this.setState({ value: '' });
+    }
   }
 }

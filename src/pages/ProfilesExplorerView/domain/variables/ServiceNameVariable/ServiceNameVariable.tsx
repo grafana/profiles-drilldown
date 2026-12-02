@@ -6,6 +6,7 @@ import {
   MultiValueVariableState,
   QueryVariable,
   SceneComponentProps,
+  sceneGraph,
   VariableValueOption,
 } from '@grafana/scenes';
 import { Cascader, Icon, Tooltip, useStyles2 } from '@grafana/ui';
@@ -14,7 +15,7 @@ import { prepareHistoryEntry } from '@shared/domain/prepareHistoryEntry';
 import { reportInteraction } from '@shared/domain/reportInteraction';
 import { userStorage } from '@shared/infrastructure/userStorage';
 import React, { useMemo } from 'react';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 
 import { PYROSCOPE_SERIES_DATA_SOURCE } from '../../../infrastructure/pyroscope-data-sources';
 import { buildServiceNameCascaderOptions } from './domain/useBuildServiceNameOptions';
@@ -53,7 +54,7 @@ export class ServiceNameVariable extends QueryVariable {
       // If true, update() returns immediately and never fetches — e.g. when switching
       // back from flame graph to All services (new instance, grid stuck on spinner).
       loading: false,
-      refresh: VariableRefresh.onTimeRangeChanged,
+      refresh: restState.skipUrlSync ? VariableRefresh.onTimeRangeChanged : VariableRefresh.onDashboardLoad,
       // Used by the custom renderer to avoid showing "selected service missing from catalog" before the first fetch finishes.
       serviceCatalogFetched: false,
       ...restState,
@@ -66,6 +67,18 @@ export class ServiceNameVariable extends QueryVariable {
   onActivate() {
     this.setState({ label: t('variables.service-name.label', SERVICE_NAME_LABEL_DEFAULT) });
     this.setInitialValue();
+
+    if (!this.state.skipUrlSync) {
+      this._subs.add(
+        sceneGraph.getTimeRange(this).subscribeToState(() => {
+          if (ServiceNameVariable.nameStr(this.state.value)) {
+            void this.refreshCatalogInBackground();
+          } else {
+            void this.update();
+          }
+        })
+      );
+    }
 
     this.subscribeToState((newState, prevState) => {
       if (newState.value && newState.value !== prevState.value) {
@@ -117,6 +130,48 @@ export class ServiceNameVariable extends QueryVariable {
     (stateUpdate as { serviceCatalogFetched?: boolean }).serviceCatalogFetched = true;
   }
 
+  validateAndUpdate() {
+    if (!this.state.skipUrlSync && ServiceNameVariable.nameStr(this.state.value)) {
+      void this.refreshCatalogInBackground();
+      return of({});
+    }
+
+    return super.validateAndUpdate();
+  }
+
+  private catalogFetchId = 0;
+
+  private async refreshCatalogInBackground() {
+    const fetchId = ++this.catalogFetchId;
+    this.setState({ catalogLoading: true, error: null } as QueryVariableInitialState);
+    try {
+      const options = await lastValueFrom(this.getValueOptions({}));
+      if (fetchId === this.catalogFetchId) {
+        this.applyCatalogOptions(options);
+      }
+    } catch (e) {
+      if (fetchId === this.catalogFetchId) {
+        this.setState({ loading: false, error: e, serviceCatalogFetched: true } as QueryVariableInitialState);
+      }
+    } finally {
+      if (fetchId === this.catalogFetchId) {
+        this.setState({ catalogLoading: false } as QueryVariableInitialState);
+      }
+    }
+  }
+
+  private applyCatalogOptions(options: VariableValueOption[]) {
+    const prev = ServiceNameVariable.nameStr(this.state.value);
+    const matching = options.find((o) => String(o.value) === prev);
+    const fallbackText = typeof this.state.text === 'string' && this.state.text ? this.state.text : prev;
+    this.setState({
+      options,
+      loading: false,
+      text: matching ? matching.label : fallbackText,
+      serviceCatalogFetched: true,
+    } as QueryVariableInitialState);
+  }
+
   async update() {
     if (this.state.loading) {
       return;
@@ -134,6 +189,14 @@ export class ServiceNameVariable extends QueryVariable {
     } finally {
       this.setState({ loading: false, options, error, serviceCatalogFetched: true } as QueryVariableInitialState);
     }
+  }
+
+  getValueOptions(args: Parameters<QueryVariable['getValueOptions']>[0]) {
+    const stream = super.getValueOptions(args);
+    if (!this.state.skipUrlSync && ServiceNameVariable.nameStr(this.state.value)) {
+      this.setState({ loading: false });
+    }
+    return stream;
   }
 
   /** Normalizes variable value (string vs legacy array) for comparisons and tooltip copy. */
@@ -156,16 +219,20 @@ export class ServiceNameVariable extends QueryVariable {
 
   static Component = ({ model }: SceneComponentProps<MultiValueVariable & { selectNewValue?: any }>) => {
     const styles = useStyles2(getStyles);
-    const { loading, value, options, error, serviceCatalogFetched } = model.useState() as MultiValueVariableState & {
-      serviceCatalogFetched?: boolean;
-    };
+    const { loading, catalogLoading, value, options, error, serviceCatalogFetched } =
+      model.useState() as MultiValueVariableState & {
+        catalogLoading?: boolean;
+        serviceCatalogFetched?: boolean;
+      };
+    const isLoading = Boolean(loading || catalogLoading);
     const cascaderOptions = useMemo(
       () => buildServiceNameCascaderOptions(options.map(({ label }) => label)),
       [options]
     );
     const name = ServiceNameVariable.nameStr(value);
     // After at least one successful options load: show warning if the current selection is not in the catalog (and not while loading).
-    const warn = Boolean(serviceCatalogFetched) && !loading && !!name && !options.some((o) => String(o.value) === name);
+    const warn =
+      Boolean(serviceCatalogFetched) && !isLoading && !!name && !options.some((o) => String(o.value) === name);
 
     if (error) {
       return (
@@ -200,7 +267,7 @@ export class ServiceNameVariable extends QueryVariable {
             separator="/"
             displayAllSelectedLevels
             placeholder={
-              loading
+              isLoading
                 ? t('variables.service-name.loading', 'Loading services...')
                 : t('variables.service-name.placeholder', 'Select a service ({{count}})', { count: options.length })
             }

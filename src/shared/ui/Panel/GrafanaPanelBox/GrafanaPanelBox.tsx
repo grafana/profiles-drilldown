@@ -87,10 +87,23 @@ export function GrafanaPanelBox({
   const childrenContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (childrenContainerRef.current) {
-      setWidth(childrenContainerRef.current.offsetWidth);
+    const element = childrenContainerRef.current;
+    if (!element) {
+      return;
     }
-  }, [childrenContainerRef]);
+    setWidth(element.offsetWidth);
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const nextWidth = entries[0]?.contentRect.width;
+      if (nextWidth !== undefined) {
+        setWidth(Math.round(nextWidth));
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const hasHeader = !hoverHeader;
 
@@ -158,7 +171,7 @@ export function GrafanaPanelBox({
   return (
     <div className={styles.container} style={containerStyles} data-testid={testid}>
       <div className={styles.loadingBarContainer}>
-        {loadingState === LoadingState.Loading ? (
+        {loadingState === LoadingState.Loading || loadingState === LoadingState.Streaming ? (
           <LoadingBar width={width} ariaLabel={t('panel-box.loading-bar', 'Panel loading bar')} />
         ) : null}
       </div>

@@ -49,11 +49,17 @@ export class SceneLabelValuePanel extends SceneObjectBase<SceneLabelValuesStatAn
       }
 
       const allValuesSum = getSeriesStatsValue(s, 'allValuesSum') || 0;
+      const valueField = s.fields.find((f) => f.type === 'number');
+      const displayValue =
+        s.meta?.custom?.rateCalculated && valueField?.values?.length
+          ? allValuesSum / valueField.values.length
+          : allValuesSum;
+      const unit = s.fields[1].config.unit || 'short';
 
-      if (statsPanel.getStats()?.allValuesSum !== allValuesSum) {
+      if (statsPanel.getStats()?.allValuesSum !== displayValue || statsPanel.getStats()?.unit !== unit) {
         statsPanel.updateStats({
-          allValuesSum,
-          unit: s.fields[1].config.unit || 'short',
+          allValuesSum: displayValue,
+          unit,
         });
       }
     });

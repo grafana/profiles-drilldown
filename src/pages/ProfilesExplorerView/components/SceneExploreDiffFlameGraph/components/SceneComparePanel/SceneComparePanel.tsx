@@ -223,7 +223,12 @@ export class SceneComparePanel extends SceneObjectBase<SceneComparePanelState> {
       const allValuesSum = getSeriesStatsValue(s, 'allValuesSum') || 0;
 
       const properLabel = SceneComparePanel.getProperLabel(s);
-      const total = SceneComparePanel.formatTotalValue(allValuesSum, metricField.config.unit || 'short');
+      const valueField = s.fields.find((f) => f.type === 'number');
+      const displayValue =
+        s.meta?.custom?.rateCalculated && valueField?.values?.length
+          ? allValuesSum / valueField.values.length
+          : allValuesSum;
+      const total = SceneComparePanel.formatTotalValue(displayValue, metricField.config.unit || 'short');
 
       const properties = [
         {

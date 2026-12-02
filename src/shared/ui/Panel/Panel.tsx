@@ -20,6 +20,7 @@ type PanelProps = {
   isLoading: boolean;
   isStreaming?: boolean;
   title?: ReactNode;
+  titleItems?: ReactNode;
   description?: string | ReactElement;
   children: ReactNode;
   className?: string;
@@ -32,6 +33,7 @@ export function Panel({
   isLoading,
   isStreaming,
   title,
+  titleItems,
   description,
   children,
   className = '',
@@ -47,12 +49,20 @@ export function Panel({
     ? LoadingState.Streaming
     : LoadingState.Done;
 
+  const combinedTitleItems =
+    description || titleItems ? (
+      <>
+        {description ? <PanelDescription description={description} /> : null}
+        {titleItems}
+      </>
+    ) : undefined;
+
   return (
     <div className={`${className} ${s.panelWrap}`} data-testid={dataTestId || 'panel'}>
       <GrafanaPanelBox
         loadingState={loadingState}
         title={title as unknown as string}
-        titleItems={description ? <PanelDescription description={description} /> : undefined}
+        titleItems={combinedTitleItems}
         actions={headerActions}
         menu={menu}
       >

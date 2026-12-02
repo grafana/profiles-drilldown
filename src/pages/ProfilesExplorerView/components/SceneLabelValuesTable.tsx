@@ -111,8 +111,8 @@ export class SceneLabelValuesTable extends SceneObjectBase<SceneLabelValuesTable
 
     const profileMetricId = sceneGraph.findByKeyAndType(this, 'profileMetricId', ProfileMetricVariable).state
       .value as ProfileMetricId;
-    const profileMetric = getProfileMetric(profileMetricId);
-    const unitValue = profileMetric.unit;
+    const seriesUnit = series[0]?.fields.find((f) => f.name === 'max')?.config?.unit;
+    const unitValue = seriesUnit || getProfileMetric(profileMetricId).unit;
 
     return {
       title: cardinality > 1 ? `${item.label} (${cardinality})` : item.label,

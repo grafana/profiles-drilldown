@@ -101,15 +101,17 @@ export class DrilldownQuerySession {
     return promise;
   }
 
+  private interactiveLimit = pLimit(6);
+
   async timeline(uid: string, request: TimelineRequest, signal: AbortSignal, window: (value: TimelineWindow) => void) {
     if (!this.active) {
       throw new DOMException('Drilldown is inactive', 'AbortError');
     }
     this.selectDataSource(uid);
     const generation = this.generation;
-    return this.limit(() => {
+    return this.interactiveLimit(() => {
       signal.throwIfAborted();
-      if (generation !== this.generation) {
+      if (generation !== this.generation || !this.active) {
         throw new DOMException('Timeline superseded', 'AbortError');
       }
       this.session ??= new QuerySession(uid, packageJson.version);
@@ -128,7 +130,7 @@ export class DrilldownQuerySession {
     }
     this.selectDataSource(uid);
     const generation = this.generation;
-    return this.limit(() => {
+    return this.interactiveLimit(() => {
       if (generation !== this.generation || !this.active || signal?.aborted) {
         throw new DOMException('Stacktraces query superseded', 'AbortError');
       }

@@ -237,7 +237,7 @@ export class QuerySession {
       };
       this.timelines.set(id, { window, finish });
       signal.addEventListener('abort', abort, { once: true });
-      this.send({ id, select_series: request });
+      this.send({ id, priority_hint: 'PRIORITY_HINT_INTERACTIVE', select_series: request });
     });
   }
 
@@ -281,6 +281,7 @@ export class QuerySession {
       signal?.addEventListener('abort', abort, { once: true });
       this.send({
         id,
+        priority_hint: 'PRIORITY_HINT_INTERACTIVE',
         ...(options?.preview ? { preview: true } : {}),
         select_merge_stacktraces: request,
       });

@@ -21,8 +21,9 @@ export function deferSceneQueryRunnerRun(queryRunner: SceneQueryRunner | undefin
   let timeoutId = 0;
   animationFrameId = requestAnimationFrame(() => {
     timeoutId = window.setTimeout(() => {
-      // Re-check: activation may have set refId to 'null' before this runs.
-      if (queryRunner.state.queries?.[0]?.refId !== 'null') {
+      // Re-check: activation may have set refId to 'null' or already started an in-flight subscription.
+      const hasActiveSubscription = Boolean((queryRunner as unknown as { _querySub?: unknown })._querySub);
+      if (queryRunner.state.queries?.[0]?.refId !== 'null' && !hasActiveSubscription) {
         queryRunner.runQueries();
       }
     }, 0);

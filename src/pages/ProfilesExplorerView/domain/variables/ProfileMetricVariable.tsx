@@ -6,6 +6,7 @@ import {
   MultiValueVariableState,
   QueryVariable,
   SceneComponentProps,
+  sceneGraph,
   VariableValueOption,
 } from '@grafana/scenes';
 import { Cascader, CascaderOption, Icon, Tooltip, useStyles2 } from '@grafana/ui';
@@ -15,7 +16,7 @@ import { prepareHistoryEntry } from '@shared/domain/prepareHistoryEntry';
 import { reportInteraction } from '@shared/domain/reportInteraction';
 import { getProfileMetric, ProfileMetricId } from '@shared/infrastructure/profile-metrics/getProfileMetric';
 import React, { useMemo } from 'react';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 
 import { PYROSCOPE_SERIES_DATA_SOURCE } from '../../infrastructure/pyroscope-data-sources';
 
@@ -42,6 +43,8 @@ export class ProfileMetricVariable extends QueryVariable {
   // hack: subscribe to changes of dataSource and serviceName to avoid showing options that don't have any data associated
   static QUERY_SERVICE_NAME_DEPENDENT = '$dataSource and only $serviceName profile metrics';
 
+  private catalogFetchId = 0;
+
   constructor(state?: ProfileMetricVariableState) {
     super({
       key: 'profileMetricId',
@@ -49,8 +52,8 @@ export class ProfileMetricVariable extends QueryVariable {
       label: PROFILE_METRIC_LABEL_DEFAULT,
       datasource: PYROSCOPE_SERIES_DATA_SOURCE,
       query: ProfileMetricVariable.QUERY_DEFAULT,
-      loading: true,
-      refresh: VariableRefresh.onTimeRangeChanged,
+      loading: Boolean(state?.skipUrlSync),
+      refresh: state?.skipUrlSync ? VariableRefresh.onTimeRangeChanged : VariableRefresh.onDashboardLoad,
       ...state,
     });
 
@@ -64,6 +67,14 @@ export class ProfileMetricVariable extends QueryVariable {
       label: t('variables.profile-metric.label', PROFILE_METRIC_LABEL_DEFAULT),
       ...(!this.state.value ? { value: ProfileMetricVariable.DEFAULT_VALUE } : {}),
     });
+
+    if (!this.state.skipUrlSync) {
+      this._subs.add(
+        sceneGraph.getTimeRange(this).subscribeToState(() => {
+          void this.update(true);
+        })
+      );
+    }
   }
 
   /**
@@ -80,7 +91,69 @@ export class ProfileMetricVariable extends QueryVariable {
     }
   }
 
+  private static hasConcreteValue(v: unknown): boolean {
+    if (typeof v === 'string') {
+      return v.length > 0;
+    }
+    return Array.isArray(v) && typeof v[0] === 'string' && v[0].length > 0;
+  }
+
+  validateAndUpdate() {
+    if (!this.state.skipUrlSync && ProfileMetricVariable.hasConcreteValue(this.state.value)) {
+      void this.refreshCatalogInBackground();
+      return of({});
+    }
+
+    return super.validateAndUpdate();
+  }
+
+  private async refreshCatalogInBackground() {
+    const fetchId = ++this.catalogFetchId;
+    this.setState({ catalogLoading: true, error: null } as ConstructorParameters<typeof QueryVariable>[0]);
+    try {
+      const options = await lastValueFrom(this.getValueOptions({}));
+      if (fetchId !== this.catalogFetchId) {
+        return;
+      }
+      this.applyCatalogOptions(options);
+    } catch (e) {
+      if (fetchId !== this.catalogFetchId) {
+        return;
+      }
+      this.setState({ loading: false, error: e } as ConstructorParameters<typeof QueryVariable>[0]);
+    } finally {
+      if (fetchId === this.catalogFetchId) {
+        this.setState({ catalogLoading: false } as ConstructorParameters<typeof QueryVariable>[0]);
+      }
+    }
+  }
+
+  private applyCatalogOptions(options: VariableValueOption[]) {
+    const currentValue = String(this.state.value ?? '');
+    const matching = options.find((o) => String(o.value) === currentValue);
+    if (matching) {
+      this.setState({
+        options,
+        loading: false,
+        text: matching.label,
+      });
+      return;
+    }
+
+    if (options.length > 0) {
+      this.setState({ options, loading: false });
+      this.changeValueTo(String(options[0].value), options[0].label);
+    } else {
+      this.setState({ options, loading: false });
+    }
+  }
+
   async update(force = false) {
+    if (!this.state.skipUrlSync && ProfileMetricVariable.hasConcreteValue(this.state.value)) {
+      await this.refreshCatalogInBackground();
+      return;
+    }
+
     if (!force && this.state.loading) {
       return;
     }
@@ -97,6 +170,14 @@ export class ProfileMetricVariable extends QueryVariable {
     } finally {
       this.setState({ loading: false, options, error });
     }
+  }
+
+  getValueOptions(args: Parameters<QueryVariable['getValueOptions']>[0]) {
+    const stream = super.getValueOptions(args);
+    if (!this.state.skipUrlSync && ProfileMetricVariable.hasConcreteValue(this.state.value)) {
+      this.setState({ loading: false });
+    }
+    return stream;
   }
 
   static buildCascaderOptions(options: ProfileMetricOptions): CascaderOption[] {
@@ -138,7 +219,10 @@ export class ProfileMetricVariable extends QueryVariable {
 
   static Component = ({ model }: SceneComponentProps<MultiValueVariable & { onSelect?: any }>) => {
     const styles = useStyles2(getStyles);
-    const { loading, value, options, error } = model.useState();
+    const { loading, catalogLoading, value, options, error } = model.useState() as MultiValueVariableState & {
+      catalogLoading?: boolean;
+    };
+    const isLoading = Boolean(loading || catalogLoading);
 
     const cascaderOptions = useMemo(() => {
       return ProfileMetricVariable.buildCascaderOptions(options as ProfileMetricOptions);
@@ -163,7 +247,7 @@ export class ProfileMetricVariable extends QueryVariable {
         separator="/"
         displayAllSelectedLevels
         placeholder={
-          loading
+          isLoading
             ? t('variables.profile-metric.loading', 'Loading...')
             : t('variables.profile-metric.placeholder', 'Select a profile metric ({{count}})', {
                 count: options.length,

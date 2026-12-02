@@ -9,7 +9,7 @@ export class SpanSelectorVariable extends CustomVariable {
       key: 'spanSelector',
       name: 'spanSelector',
       label: SPAN_SELECTOR_LABEL_DEFAULT,
-      value: undefined,
+      value: '',
     });
 
     this.addActivationHandler(this.onActivate.bind(this));
@@ -20,6 +20,8 @@ export class SpanSelectorVariable extends CustomVariable {
   }
 
   reset() {
-    this.setState({ value: undefined });
+    if (this.state.value !== '' && this.state.value !== undefined) {
+      this.setState({ value: '' });
+    }
   }
 }

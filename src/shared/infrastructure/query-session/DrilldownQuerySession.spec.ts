@@ -178,3 +178,48 @@ it('forwards stacktraces requests with preview callbacks over the shared session
   );
   owner.close();
 });
+
+it('runs interactive stacktraces and timeline queries without waiting behind metadata catalog limit', async () => {
+  const metadataResolvers: Array<() => void> = [];
+  query.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        metadataResolvers.push(() => resolve({ names: [], labelsSet: [] }));
+      })
+  );
+  const sessionTimeline = jest.mocked(QuerySession.prototype.timeline);
+  sessionTimeline.mockResolvedValue();
+
+  const owner = new DrilldownQuerySession();
+  const metadataBatch = Array.from({ length: 6 }, (_, i) => owner.series('test', 1000 + i, 2000, []));
+  await flush();
+  expect(query).toHaveBeenCalledTimes(4);
+
+  const stacktracePromise = owner.stacktraces('test', {
+    profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+    label_selector: '{service_name="api"}',
+    start: '1000',
+    end: '2000',
+  });
+  const timelineController = new AbortController();
+  const timelinePromise = owner.timeline(
+    'test',
+    {
+      profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+      label_selector: '{service_name="api"}',
+      start: '1000',
+      end: '2000',
+      step: 15,
+    },
+    timelineController.signal,
+    jest.fn()
+  );
+
+  await Promise.all([stacktracePromise, timelinePromise]);
+  expect(selectMergeStacktraces).toHaveBeenCalledTimes(1);
+  expect(sessionTimeline).toHaveBeenCalledTimes(1);
+
+  owner.close();
+  metadataResolvers.forEach((resolve) => resolve());
+  await Promise.allSettled(metadataBatch);
+});

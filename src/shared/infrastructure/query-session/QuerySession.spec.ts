@@ -206,6 +206,7 @@ describe('QuerySession', () => {
 
     expect(socket.sent[0]).toEqual({
       id: '1',
+      priority_hint: 'PRIORITY_HINT_INTERACTIVE',
       preview: true,
       select_merge_stacktraces: {
         profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',

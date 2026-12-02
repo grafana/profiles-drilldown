@@ -127,17 +127,19 @@ describe('FlameGraphDataSource', () => {
       expect.objectContaining({ preview: true, onPreview: expect.any(Function) })
     );
 
-    expect(responses).toHaveLength(2);
-    expect(responses[0].state).toBe(LoadingState.Streaming);
-    expect(responses[0].data[0].fields.find((f: any) => f.name === 'label').values).toEqual(['total', 'preview_fn']);
-    expect(responses[0].data[0].meta.custom).toEqual({
+    expect(responses).toHaveLength(3);
+    expect(responses[0]).toEqual({ state: LoadingState.Loading, data: [] });
+
+    expect(responses[1].state).toBe(LoadingState.Streaming);
+    expect(responses[1].data[0].fields.find((f: any) => f.name === 'label').values).toEqual(['total', 'preview_fn']);
+    expect(responses[1].data[0].meta.custom).toEqual({
       isPreview: true,
       previewStart: 60001,
       previewEnd: 120000,
     });
 
-    expect(responses[1].state).toBe(LoadingState.Done);
-    expect(responses[1].data[0].fields.find((f: any) => f.name === 'label').values).toEqual(['total', 'full_fn']);
-    expect(responses[1].data[0].meta.custom).toBeUndefined();
+    expect(responses[2].state).toBe(LoadingState.Done);
+    expect(responses[2].data[0].fields.find((f: any) => f.name === 'label').values).toEqual(['total', 'full_fn']);
+    expect(responses[2].data[0].meta.custom).toBeUndefined();
   });
 });
