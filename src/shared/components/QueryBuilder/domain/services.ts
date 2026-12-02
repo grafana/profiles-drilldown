@@ -7,6 +7,10 @@ import { getLastFilter } from './helpers/getLastFilter';
 import { isPrivateLabel } from './helpers/isPrivateLabel';
 import { FilterKind, Filters, QueryBuilderContext, QueryBuilderEvent, Suggestions } from './types';
 
+function progressOptions(onProgress?: (suggestions: Suggestions) => void) {
+  return onProgress ? { onProgress } : {};
+}
+
 type ServiceFn<TContext, TEvent> = (context: TContext, event: TEvent) => Promise<Suggestions | Error>;
 type Services<TContext, TEvent> = Record<string, ServiceFn<TContext, TEvent>>;
 
@@ -22,14 +26,28 @@ function handleError(error: Error, info: string) {
 
 export const createServices = ({
   labelsRepository,
+  onProgress,
 }: {
   labelsRepository: SessionLabelsRepository;
+  onProgress?: (suggestions: Suggestions) => void;
 }): Services<QueryBuilderContext, QueryBuilderEvent> => ({
   fetchLabels: async (context) => {
     const { dataSourceUid, from, to } = context.inputParams;
 
     try {
-      const labels = await labelsRepository.listLabels({ dataSourceUid, query: context.query, from, to });
+      const labels = await labelsRepository.listLabels({
+        dataSourceUid,
+        query: context.query,
+        from,
+        to,
+        ...(onProgress && {
+          onProgress: (items: Suggestions) =>
+            onProgress([
+              ...items.filter((item) => !isPrivateLabel(item.value)),
+              ...items.filter((item) => isPrivateLabel(item.value)),
+            ]),
+        }),
+      });
 
       const publicLabels: Suggestions = [];
       const privateLabels: Suggestions = [];
@@ -92,7 +110,14 @@ export const createServices = ({
       const labelId = targetFilter.attribute.value;
       const { dataSourceUid, from, to } = context.inputParams;
 
-      return await labelsRepository.listLabelValues({ dataSourceUid, label: labelId, query, from, to });
+      return await labelsRepository.listLabelValues({
+        dataSourceUid,
+        label: labelId,
+        query,
+        from,
+        to,
+        ...progressOptions(onProgress),
+      });
     } catch (error) {
       return handleError(error as Error, 'Error while fetching label values!');
     }

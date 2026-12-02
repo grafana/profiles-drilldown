@@ -1,7 +1,6 @@
 import { SceneQueryRunner } from '@grafana/scenes';
 import { quoteLabelName } from '@shared/components/QueryBuilder/domain/helpers/quoteLabelName';
 
-import { PYROSCOPE_DATA_SOURCE } from '../pyroscope-data-sources';
 import { withPreventInvalidQuery } from '../withPreventInvalidQuery';
 import { TIMELINE_SOURCE } from './TimelineDataSource';
 import { TimeSeriesQueryRunnerParams } from './TimeSeriesQueryRunnerParams';
@@ -29,7 +28,7 @@ export function buildTimeSeriesQueryRunner(
     .join(',');
 
   const queryRunner = new SceneQueryRunner({
-    datasource: includeExemplars ? PYROSCOPE_DATA_SOURCE : TIMELINE_SOURCE,
+    datasource: TIMELINE_SOURCE,
     queries: [
       {
         refId: `${profileMetricId || '$profileMetricId'}-${selector}-${groupBy?.label || 'no-group-by'}`,

@@ -1,5 +1,7 @@
 import { TimeRange } from '@grafana/data';
+import { parseQuery } from '@shared/domain/url-params/parseQuery';
 import { getProfileMetric, ProfileMetricId } from '@shared/infrastructure/profile-metrics/getProfileMetric';
+import { DrilldownQuerySession, useOptionalQuerySession } from '@shared/infrastructure/query-session/DrilldownQuerySession';
 import { queryClient } from '@shared/infrastructure/react-query/queryClient';
 import { useQuery } from '@tanstack/react-query';
 
@@ -27,8 +29,9 @@ export function useFetchDotProfiles(
   profileMetricId: string
 ) {
   const { params, error: validationError } = validateFetchParams(isDiff, fetchParams);
+  const querySession = useOptionalQuerySession();
 
-  const { error: fetchError, isFetching, profiles } = usePerformFetchDotProfiles(dataSourceUid, params);
+  const { error: fetchError, isFetching, profiles } = usePerformFetchDotProfiles(dataSourceUid, params, querySession);
   const profileType = getProfileMetric(profileMetricId as ProfileMetricId).type;
 
   return { profileType, profiles, validationError, fetchError, isFetching };
@@ -44,7 +47,8 @@ export async function fetchDotProfiles(
     timeRange: TimeRange;
   }>,
   dataSourceUid: string,
-  profileMetricId: string
+  profileMetricId: string,
+  querySession?: DrilldownQuerySession
 ) {
   const profileApiClient = DataSourceProxyClientBuilder.build(dataSourceUid, ProfileApiClient);
 
@@ -54,7 +58,7 @@ export async function fetchDotProfiles(
     throw validationError;
   }
 
-  const dotProfilesOptions = getFetchDotProfilesOptions(dataSourceUid, params, profileApiClient);
+  const dotProfilesOptions = getFetchDotProfilesOptions(dataSourceUid, params, profileApiClient, querySession);
   const data = await queryClient.fetchQuery(dotProfilesOptions);
   const profileType = getProfileMetric(profileMetricId as ProfileMetricId).type;
 
@@ -93,7 +97,8 @@ function getFetchDotProfilesOptions(
     query: string;
     timeRange: TimeRange;
   }>,
-  profileApiClient: ProfileApiClient
+  profileApiClient: ProfileApiClient,
+  querySession?: DrilldownQuerySession
 ) {
   return {
     queryKey: [
@@ -103,22 +108,42 @@ function getFetchDotProfilesOptions(
       MAX_NODES,
     ],
     enabled: fetchParams.length > 0,
-    queryFn: () => {
-      // TODO: pass a signal options to properly abort all in-flight requests
+    queryFn: ({ signal }: { signal?: AbortSignal }) => {
       return Promise.all(
-        fetchParams.map(({ query, timeRange }) =>
-          profileApiClient
-            .get({ query, timeRange, format: 'dot', maxNodes: MAX_NODES })
-            .then((response) => cleanupDotResponse(response as string))
-        )
+        fetchParams.map(async ({ query, timeRange }) => {
+          if (querySession) {
+            const { profileMetricId, labelsSelector } = parseQuery(query);
+            if (profileMetricId) {
+              const response = await querySession.stacktraces(
+                dataSourceUid,
+                {
+                  profile_typeID: profileMetricId,
+                  label_selector: labelsSelector,
+                  start: String(timeRange.from.unix() * 1000),
+                  end: String(timeRange.to.unix() * 1000),
+                  format: 'PROFILE_FORMAT_DOT',
+                  max_nodes: String(MAX_NODES),
+                },
+                signal
+              );
+              return cleanupDotResponse(response.dot ?? '');
+            }
+          }
+          const response = await profileApiClient.get({ query, timeRange, format: 'dot', maxNodes: MAX_NODES });
+          return cleanupDotResponse(response as string);
+        })
       );
     },
   };
 }
 
-function usePerformFetchDotProfiles(dataSourceUid: string, fetchParams: FetchParams) {
+function usePerformFetchDotProfiles(
+  dataSourceUid: string,
+  fetchParams: FetchParams,
+  querySession?: DrilldownQuerySession
+) {
   const profileApiClient = DataSourceProxyClientBuilder.build(dataSourceUid, ProfileApiClient);
-  let dotProfilesOptions = getFetchDotProfilesOptions(dataSourceUid, fetchParams, profileApiClient);
+  let dotProfilesOptions = getFetchDotProfilesOptions(dataSourceUid, fetchParams, profileApiClient, querySession);
   const { isFetching, error, data } = useQuery({ ...dotProfilesOptions });
 
   return {

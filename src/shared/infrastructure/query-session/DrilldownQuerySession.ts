@@ -5,10 +5,25 @@ import { createContext, useContext } from 'react';
 import { formatSeriesResponse } from 'src/pages/ProfilesExplorerView/infrastructure/series/http/formatSeriesResponse';
 
 import packageJson from '../../../../package.json';
-import { MetadataQuery, MetadataResult, QuerySession, TimelineRequest, TimelineWindow } from './QuerySession';
+import {
+  MetadataQuery,
+  MetadataResult,
+  QuerySession,
+  StacktracesOptions,
+  StacktracesRequest,
+  StacktracesResponse,
+  TimelineRequest,
+  TimelineWindow,
+} from './QuerySession';
 import { queryToMatchers } from './queryToMatchers';
 
-type LabelsOptions = { dataSourceUid: string; query: string; from: number; to: number };
+type LabelsOptions = {
+  dataSourceUid: string;
+  query: string;
+  from: number;
+  to: number;
+  onProgress?: (suggestions: Suggestions) => void;
+};
 export interface SessionLabelsRepository {
   listLabels(options: LabelsOptions): Promise<Suggestions>;
   listLabelValues(options: LabelsOptions & { label: string }): Promise<Suggestions>;
@@ -48,7 +63,12 @@ export class DrilldownQuerySession {
     this.reset();
   }
 
-  private query(uid: string, query: MetadataQuery, signal?: AbortSignal): Promise<MetadataResult> {
+  private query(
+    uid: string,
+    query: MetadataQuery,
+    signal?: AbortSignal,
+    onProgress?: (result: MetadataResult) => void
+  ): Promise<MetadataResult> {
     if (!this.active) {
       return Promise.reject(new DOMException('Drilldown is inactive', 'AbortError'));
     }
@@ -64,7 +84,7 @@ export class DrilldownQuerySession {
         throw new DOMException('Metadata query superseded', 'AbortError');
       }
       this.session ??= new QuerySession(uid, packageJson.version);
-      return this.session.query(query, signal);
+      return this.session.query(query, signal, onProgress);
     });
     if (!signal) {
       // Bound scene-local caching, including fulfilled promises.
@@ -97,6 +117,26 @@ export class DrilldownQuerySession {
     });
   }
 
+  async stacktraces(
+    uid: string,
+    request: StacktracesRequest,
+    signal?: AbortSignal,
+    options?: StacktracesOptions
+  ): Promise<StacktracesResponse> {
+    if (!this.active) {
+      throw new DOMException('Drilldown is inactive', 'AbortError');
+    }
+    this.selectDataSource(uid);
+    const generation = this.generation;
+    return this.limit(() => {
+      if (generation !== this.generation || !this.active || signal?.aborted) {
+        throw new DOMException('Stacktraces query superseded', 'AbortError');
+      }
+      this.session ??= new QuerySession(uid, packageJson.version);
+      return this.session.selectMergeStacktraces(request, signal, options);
+    });
+  }
+
   async series(dataSourceUid: string, from: number, to: number, matchers: string[]) {
     return formatSeriesResponse(
       await this.query(dataSourceUid, {
@@ -112,48 +152,89 @@ export class DrilldownQuerySession {
   /** Each query builder gets its own cancellation controller, not its own socket. */
   labels(): SessionLabelsRepository {
     let controller = new AbortController();
-    const cache = new Map<string, Promise<MetadataResult>>();
-    const read = (uid: string, query: MetadataQuery) => {
+    const cache = new Map<
+      string,
+      {
+        promise: Promise<MetadataResult>;
+        listeners: Set<(result: MetadataResult) => void>;
+        latest?: MetadataResult;
+      }
+    >();
+    const read = (uid: string, query: MetadataQuery, onProgress?: (result: MetadataResult) => void) => {
       this.selectDataSource(uid);
       const key = JSON.stringify([this.generation, uid, query]);
       const cached = cache.get(key);
       if (cached) {
-        return cached;
+        if (onProgress) {
+          cached.listeners.add(onProgress);
+          void cached.promise.then(
+            () => cached.listeners.delete(onProgress),
+            () => cached.listeners.delete(onProgress)
+          );
+          if (cached.latest) {
+            onProgress(cached.latest);
+          }
+        }
+        return cached.promise;
       }
-      const promise = this.query(uid, query, controller.signal);
+      const listeners = new Set(onProgress ? [onProgress] : []);
+      const entry: { promise: Promise<MetadataResult>; listeners: typeof listeners; latest?: MetadataResult } = {
+        listeners,
+        promise: this.query(uid, query, controller.signal, (result) => {
+          entry.latest = result;
+          listeners.forEach((listener) => listener(result));
+        }),
+      };
+      const promise = entry.promise;
       if (cache.size >= 100) {
         cache.delete(cache.keys().next().value!);
       }
-      cache.set(key, promise);
-      void promise.catch(() => {
-        if (cache.get(key) === promise) {
-          cache.delete(key);
+      cache.set(key, entry);
+      void promise.then(
+        () => listeners.clear(),
+        () => {
+          listeners.clear();
+          if (cache.get(key) === entry) {
+            cache.delete(key);
+          }
         }
-      });
+      );
       return promise;
     };
+    const formatNames = (result: MetadataResult): Suggestions =>
+      [...new Set(result.names.filter((name) => !/^(__.+__|service_name)$/.test(name)))].map((name) => ({
+        value: name,
+        label: name,
+      }));
+    const formatValues = (result: MetadataResult): Suggestions =>
+      [...new Set(result.names)].map((name) => ({ value: name, label: name }));
     return {
-      listLabels: async ({ dataSourceUid, query, from, to }) => {
-        const result = await read(dataSourceUid, {
-          query_type: 'QUERY_LABEL_NAMES',
-          start: from,
-          end: to,
-          matchers: queryToMatchers(query),
-        });
-        return [...new Set(result.names.filter((name) => !/^(__.+__|service_name)$/.test(name)))].map((name) => ({
-          value: name,
-          label: name,
-        }));
+      listLabels: async ({ dataSourceUid, query, from, to, onProgress }) => {
+        const result = await read(
+          dataSourceUid,
+          {
+            query_type: 'QUERY_LABEL_NAMES',
+            start: from,
+            end: to,
+            matchers: queryToMatchers(query),
+          },
+          onProgress && ((result) => onProgress(formatNames(result)))
+        );
+        return formatNames(result);
       },
-      listLabelValues: async ({ dataSourceUid, label, query, from, to }) => {
-        const result = await read(dataSourceUid, {
-          query_type: 'QUERY_LABEL_VALUES',
-          start: from,
-          end: to,
-          matchers: queryToMatchers(query),
-          name: label,
-        });
-        return result.names.map((name) => ({ value: name, label: name }));
+      listLabelValues: async ({ dataSourceUid, label, query, from, to, onProgress }) => {
+        const result = await read(
+          dataSourceUid,
+          {
+            query_type: 'QUERY_LABEL_VALUES',
+            start: from,
+            end: to,
+            matchers: queryToMatchers(query),
+            name: label,
+          },
+          onProgress && ((result) => onProgress(formatValues(result)))
+        );
+        return formatValues(result);
       },
       cancel: () => {
         controller.abort();
@@ -182,6 +263,9 @@ export function getQuerySession(scene: SceneObject): DrilldownQuerySession {
 
 const QuerySessionContext = createContext<DrilldownQuerySession | undefined>(undefined);
 export const QuerySessionProvider = QuerySessionContext.Provider;
+export function useOptionalQuerySession() {
+  return useContext(QuerySessionContext);
+}
 export function useQuerySession() {
   const session = useContext(QuerySessionContext);
   if (!session) {

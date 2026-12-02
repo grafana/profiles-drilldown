@@ -6,6 +6,7 @@ import { QuerySession } from './QuerySession';
 
 jest.mock('./QuerySession');
 const query = jest.mocked(QuerySession.prototype.query);
+const selectMergeStacktraces = jest.mocked(QuerySession.prototype.selectMergeStacktraces);
 const close = jest.mocked(QuerySession.prototype.close);
 const options = { dataSourceUid: 'test', query: 'cpu{service_name="api"}', from: 1000, to: 2000 };
 const flush = async () => {
@@ -17,6 +18,7 @@ const flush = async () => {
 beforeEach(() => {
   jest.clearAllMocks();
   query.mockResolvedValue({ names: ['env'], labelsSet: [] });
+  selectMergeStacktraces.mockResolvedValue({ flamegraph: { names: ['total'], levels: [] } });
 });
 
 it('shares one versioned transport across every metadata consumer', async () => {
@@ -34,6 +36,7 @@ it('shares one versioned transport across every metadata consumer', async () => 
       query_type: 'QUERY_SERIES_LABELS',
       label_names: ['service_name', '__profile_type__'],
     }),
+    undefined,
     undefined
   );
   expect(query).toHaveBeenCalledWith(
@@ -42,7 +45,8 @@ it('shares one versioned transport across every metadata consumer', async () => 
       name: 'env',
       matchers: ['{__profile_type__="cpu", service_name="api"}'],
     }),
-    expect.any(AbortSignal)
+    expect.any(AbortSignal),
+    expect.any(Function)
   );
   owner.close();
 });
@@ -138,5 +142,39 @@ it('bounds concurrent queries and discards queued work after teardown', async ()
   query.mockResolvedValue({ names: [], labelsSet: [] });
   await owner.series('test', 1000, 2000, []);
   expect(QuerySession).toHaveBeenCalledTimes(2);
+  owner.close();
+});
+
+it('forwards stacktraces requests with preview callbacks over the shared session', async () => {
+  const owner = new DrilldownQuerySession();
+  const controller = new AbortController();
+  const onPreview = jest.fn();
+
+  await Promise.all([
+    owner.series('test', 1000, 2000, ['{}']),
+    owner.stacktraces(
+      'test',
+      {
+        profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+        label_selector: '{service_name="api"}',
+        start: '1000',
+        end: '2000',
+      },
+      controller.signal,
+      { preview: true, onPreview }
+    ),
+  ]);
+
+  expect(QuerySession).toHaveBeenCalledTimes(1);
+  expect(selectMergeStacktraces).toHaveBeenCalledWith(
+    {
+      profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+      label_selector: '{service_name="api"}',
+      start: '1000',
+      end: '2000',
+    },
+    controller.signal,
+    { preview: true, onPreview }
+  );
   owner.close();
 });

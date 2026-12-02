@@ -5,9 +5,15 @@ import { Button, Dropdown, Menu, Tooltip } from '@grafana/ui';
 import { displayError } from '@shared/domain/displayStatus';
 import { reportInteraction } from '@shared/domain/reportInteraction';
 import { saveProfileJsonToFile } from '@shared/domain/saveProfileJsonToFile';
+import { parseQuery } from '@shared/domain/url-params/parseQuery';
 import { useMaxNodesFromUrl } from '@shared/domain/url-params/useMaxNodesFromUrl';
 import { useIsFlameGraphCanvasPresent } from '@shared/domain/useIsFlameGraphCanvasPresent';
 import { useDataSourceUid } from '@shared/infrastructure/datasource/DataSourceUidContext';
+import {
+  DrilldownQuerySession,
+  useOptionalQuerySession,
+} from '@shared/infrastructure/query-session/DrilldownQuerySession';
+import { wireFlameGraphToFlamebearerProfile } from '@shared/infrastructure/query-session/stacktracesAdapters';
 import { DEFAULT_SETTINGS } from '@shared/infrastructure/settings/PluginSettings';
 import { useFetchPluginSettings } from '@shared/infrastructure/settings/useFetchPluginSettings';
 import { DomainHookReturnValue } from '@shared/types/DomainHookReturnValue';
@@ -38,23 +44,83 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
     super({ key: 'export-flame-graph-menu' });
   }
 
+  private async fetchFlamebearerOverSession({
+    dataSourceUid,
+    query,
+    timeRange,
+    effectiveMaxNodes,
+    profileIdSelector,
+    spanSelector,
+    querySession,
+  }: ExtraProps & {
+    dataSourceUid: string;
+    effectiveMaxNodes: number;
+    querySession: DrilldownQuerySession;
+  }): Promise<FlamebearerProfile | null> {
+    const { profileMetricId, labelsSelector } = parseQuery(query);
+    if (!profileMetricId) {
+      return null;
+    }
+
+    const response = await querySession.stacktraces(dataSourceUid, {
+      profile_typeID: profileMetricId,
+      label_selector: labelsSelector,
+      start: String(timeRange.from.unix() * 1000),
+      end: String(timeRange.to.unix() * 1000),
+      format: 'PROFILE_FORMAT_FLAMEGRAPH',
+      max_nodes: String(effectiveMaxNodes),
+      ...(profileIdSelector ? { profile_id_selector: [profileIdSelector] } : {}),
+      ...(spanSelector ? { span_selector: [spanSelector] } : {}),
+    });
+
+    return wireFlameGraphToFlamebearerProfile({
+      flamegraph: response.flamegraph,
+      profileTypeId: profileMetricId,
+      query,
+      timeRange,
+      maxNodes: effectiveMaxNodes,
+    });
+  }
+
   async fetchFlamebearerProfile({
     dataSourceUid,
     query,
     timeRange,
     maxNodes,
-  }: ExtraProps & { dataSourceUid: string; maxNodes: number | null }): Promise<FlamebearerProfile | null> {
-    const profileApiClient = DataSourceProxyClientBuilder.build(dataSourceUid, ProfileApiClient);
-
-    let profile;
+    profileIdSelector,
+    spanSelector,
+    querySession,
+  }: ExtraProps & {
+    dataSourceUid: string;
+    maxNodes: number | null;
+    querySession?: DrilldownQuerySession;
+  }): Promise<FlamebearerProfile | null> {
+    const effectiveMaxNodes = maxNodes || DEFAULT_SETTINGS.maxNodes;
 
     try {
-      profile = await profileApiClient.get({
+      if (querySession) {
+        const sessionProfile = await this.fetchFlamebearerOverSession({
+          dataSourceUid,
+          query,
+          timeRange,
+          effectiveMaxNodes,
+          profileIdSelector,
+          spanSelector,
+          querySession,
+        });
+        if (sessionProfile) {
+          return sessionProfile;
+        }
+      }
+
+      const profileApiClient = DataSourceProxyClientBuilder.build(dataSourceUid, ProfileApiClient);
+      const profile = await profileApiClient.get({
         query,
         timeRange,
         format: 'json',
-        maxNodes: maxNodes || DEFAULT_SETTINGS.maxNodes,
+        maxNodes: effectiveMaxNodes,
       });
+      return profile as FlamebearerProfile;
     } catch (error) {
       displayError(error as Error, [
         t('export-menu.error-loading-profile', 'Error while loading flamebearer profile data!'),
@@ -62,8 +128,6 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
       ]);
       return null;
     }
-
-    return profile as FlamebearerProfile;
   }
 
   async fetchPprofProfile({
@@ -96,6 +160,7 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
 
   useSceneExportMenu = ({ query, timeRange, profileIdSelector, spanSelector }: ExtraProps): DomainHookReturnValue => {
     const dataSourceUid = useDataSourceUid();
+    const querySession = useOptionalQuerySession();
 
     const [maxNodes] = useMaxNodesFromUrl();
     const { settings } = useFetchPluginSettings();
@@ -130,7 +195,15 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
     const downloadJson = async () => {
       reportInteraction('g_pyroscope_app_export_profile', { format: 'json' });
 
-      const profile = await this.fetchFlamebearerProfile({ dataSourceUid, query, timeRange, maxNodes });
+      const profile = await this.fetchFlamebearerProfile({
+        dataSourceUid,
+        query,
+        timeRange,
+        maxNodes,
+        profileIdSelector,
+        spanSelector,
+        querySession,
+      });
       if (!profile) {
         return;
       }
@@ -177,7 +250,15 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
     const uploadToFlamegraphDotCom = async () => {
       reportInteraction('g_pyroscope_app_export_profile', { format: 'flamegraph.com' });
 
-      const profile = await this.fetchFlamebearerProfile({ dataSourceUid, query, timeRange, maxNodes });
+      const profile = await this.fetchFlamebearerProfile({
+        dataSourceUid,
+        query,
+        timeRange,
+        maxNodes,
+        profileIdSelector,
+        spanSelector,
+        querySession,
+      });
       if (!profile) {
         return;
       }

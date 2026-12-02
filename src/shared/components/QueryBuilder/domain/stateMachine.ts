@@ -69,10 +69,36 @@ export function buildStateMachine(inputParams: InputParams, labelsRepository: Se
     filters: queryToFilters(query),
   };
 
+  const streamingService =
+    (name: 'fetchLabels' | 'fetchLabelValues') =>
+    (context: QueryBuilderContext, event: QueryBuilderEvent) =>
+    (send: (event: any) => void) => {
+      let active = true;
+      const services = createServices({
+        labelsRepository,
+        onProgress: (data) => {
+          if (active) {
+            send({ type: 'SUGGESTIONS_PROGRESS', data });
+          }
+        },
+      });
+      void services[name](context, event).then(
+        (data) => active && send({ type: `done.invoke.${name}`, data }),
+        (data) => active && send({ type: `error.platform.${name}`, data })
+      );
+      return () => {
+        active = false;
+      };
+    };
+
   const options: MachineOptions<QueryBuilderContext, QueryBuilderEvent> = {
     guards,
     actions: createActions({ labelsRepository }),
-    services: createServices({ labelsRepository }),
+    services: {
+      ...createServices({ labelsRepository }),
+      fetchLabels: streamingService('fetchLabels'),
+      fetchLabelValues: streamingService('fetchLabelValues'),
+    },
   };
 
   const stateMachine = createMachine(config(initialContext), options);

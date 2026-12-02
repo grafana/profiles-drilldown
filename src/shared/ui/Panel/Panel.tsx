@@ -18,6 +18,7 @@ const getStyles = (theme: GrafanaTheme2) => ({
 
 type PanelProps = {
   isLoading: boolean;
+  isStreaming?: boolean;
   title?: ReactNode;
   description?: string | ReactElement;
   children: ReactNode;
@@ -29,6 +30,7 @@ type PanelProps = {
 
 export function Panel({
   isLoading,
+  isStreaming,
   title,
   description,
   children,
@@ -39,7 +41,11 @@ export function Panel({
 }: PanelProps) {
   const s = useStyles2(getStyles);
 
-  const loadingState = isLoading ? LoadingState.Loading : LoadingState.Done;
+  const loadingState = isLoading
+    ? LoadingState.Loading
+    : isStreaming
+    ? LoadingState.Streaming
+    : LoadingState.Done;
 
   return (
     <div className={`${className} ${s.panelWrap}`} data-testid={dataTestId || 'panel'}>

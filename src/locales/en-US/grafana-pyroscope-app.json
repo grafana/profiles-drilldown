@@ -225,6 +225,7 @@
   "flame-graph": {
     "error-loading-profile": "Error while loading profile data!",
     "explain-button": "Explain Flame Graph",
+    "preview-badge": "Preview",
     "profile-id-selector": {
       "filter-label": "Filter label",
       "filter-operator": "Filter operator",

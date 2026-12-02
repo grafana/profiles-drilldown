@@ -27,7 +27,7 @@ import { useGrafanaAssistant } from '../../domain/useGrafanaAssistant';
 import { getSceneVariableValue } from '../../helpers/getSceneVariableValue';
 import { deferSceneQueryRunnerRun } from '../../infrastructure/deferSceneQueryRunnerRun';
 import { buildFlameGraphQueryRunner } from '../../infrastructure/flame-graph/buildFlameGraphQueryRunner';
-import { PYROSCOPE_DATA_SOURCE } from '../../infrastructure/pyroscope-data-sources';
+import { FLAME_GRAPH_SOURCE, FlameGraphPreviewMeta } from '../../infrastructure/flame-graph/FlameGraphDataSource';
 import { AIButton } from '../SceneAiPanel/components/AiButton/AIButton';
 import { SceneAiPanel } from '../SceneAiPanel/SceneAiPanel';
 import { useCreateRecordingRulesMenu } from '../SceneCreateMetricModal/domain/useMenuOption';
@@ -60,7 +60,7 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
     super({
       key: 'flame-graph',
       $data: new SceneQueryRunner({
-        datasource: PYROSCOPE_DATA_SOURCE,
+        datasource: FLAME_GRAPH_SOURCE,
         queries: [],
       }),
       lastTimeRange: undefined,
@@ -141,7 +141,11 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
         : null;
 
     const isFetchingProfileData = loadingState === LoadingState.Loading;
+    const isStreamingPreview = loadingState === LoadingState.Streaming;
     const profileData = $dataState?.data?.series?.[0];
+    const previewMeta = (profileData?.meta?.custom as FlameGraphPreviewMeta | undefined)?.isPreview
+      ? (profileData?.meta?.custom as FlameGraphPreviewMeta)
+      : undefined;
     const hasProfileData = Number(profileData?.length) > 1;
 
     const query = useBuildPyroscopeQuery(this, 'filters');
@@ -150,6 +154,8 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
       data: {
         title: this.buildTitle(),
         isLoading: isFetchingProfileData,
+        isStreamingPreview,
+        previewMeta,
         isFetchingProfileData,
         hasProfileData,
         profileData,
@@ -220,7 +226,7 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
 
     const { hideAIButton } = useGrafanaAssistant();
 
-    const isAiButtonDisabled = data.isLoading || !data.hasProfileData;
+    const isAiButtonDisabled = data.isLoading || data.isStreamingPreview || !data.hasProfileData;
 
     useEffect(() => {
       if (isAiButtonDisabled) {
@@ -232,10 +238,15 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
       () => (
         <>
           {data.title}
-          {data.isLoading && <Spinner inline className={styles.spinner} />}
+          {(data.isLoading || data.isStreamingPreview) && <Spinner inline className={styles.spinner} />}
+          {data.isStreamingPreview && (
+            <span className={styles.previewBadge} data-testid="flame-graph-preview-badge">
+              <Trans i18nKey="flame-graph.preview-badge">Preview</Trans>
+            </span>
+          )}
         </>
       ),
-      [data.isLoading, data.title, styles.spinner]
+      [data.isLoading, data.isStreamingPreview, data.title, styles.previewBadge, styles.spinner]
     );
 
     const extraContextMenuButtons: FlameGraphProps['getExtraContextMenuButtons'] = (clickedItemData, data) => {
@@ -255,6 +266,7 @@ export class SceneFlameGraph extends SceneObjectBase<SceneFlameGraphState> {
           className={styles.flamegraphPanel}
           title={panelTitle}
           isLoading={data.isLoading}
+          isStreaming={data.isStreamingPreview}
           headerActions={
             <>
               {spanSelector && (
@@ -345,5 +357,14 @@ const getStyles = (theme: GrafanaTheme2) => ({
   `,
   spinner: css`
     margin-left: ${theme.spacing(1)};
+  `,
+  previewBadge: css`
+    margin-left: ${theme.spacing(1)};
+    padding: 0 ${theme.spacing(0.75)};
+    border-radius: ${theme.shape.radius.pill};
+    background: ${theme.colors.secondary.main};
+    color: ${theme.colors.text.secondary};
+    font-size: ${theme.typography.bodySmall.fontSize};
+    font-weight: ${theme.typography.fontWeightMedium};
   `,
 });

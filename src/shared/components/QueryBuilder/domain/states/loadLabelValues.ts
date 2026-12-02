@@ -33,33 +33,34 @@ export const loadLabelValues: StateNodeConfig<
       };
     },
   }),
-  invoke: {
-    id: 'fetchLabelValues',
-    src: 'fetchLabelValues',
-    onDone: {
-      target: 'displayLabelValues',
-      actions: assign({
-        suggestions: (context, event) => ({
-          ...context.suggestions,
-          items: event.data,
-          isLoading: false,
-        }),
+  always: 'displayLabelValues',
+};
+
+const invoke: NonNullable<typeof loadLabelValues.invoke> = {
+  id: 'fetchLabelValues',
+  src: 'fetchLabelValues',
+  onDone: {
+    actions: assign({
+      suggestions: (context, event) => ({
+        ...context.suggestions,
+        items: event.data,
+        isLoading: false,
+        noOptionsMessage: context.suggestions.disabled
+          ? getMessages().SUGGESTIONS_DISABLED
+          : getMessages().SUGGESTIONS_NONE,
       }),
-    },
-    onError: {
-      target: 'displayLabelValues',
-      actions: assign({
-        suggestions: (context, event) => ({
-          ...context.suggestions,
-          items: [],
-          isLoading: false,
-          error: event.data,
-        }),
-      }),
-    },
+    }),
   },
-  on: {
-    DISCARD_SUGGESTIONS: 'idle',
+  onError: {
+    actions: assign({
+      suggestions: (context, event) => ({
+        ...context.suggestions,
+        items: [],
+        isLoading: false,
+        error: event.data,
+        noOptionsMessage: getMessages().ERROR_LOAD,
+      }),
+    }),
   },
 };
 
@@ -68,6 +69,7 @@ export const displayLabelValues: StateNodeConfig<
   State<QueryBuilderContext, QueryBuilderEvent>,
   QueryBuilderEvent
 > = {
+  invoke,
   entry: assign({
     // eslint-disable-next-line sonarjs/cognitive-complexity
     suggestions: (context) => {
@@ -115,6 +117,11 @@ export const displayLabelValues: StateNodeConfig<
   }),
   on: {
     DISCARD_SUGGESTIONS: 'idle',
+    SUGGESTIONS_PROGRESS: {
+      actions: assign({
+        suggestions: (context, event) => ({ ...context.suggestions, items: event.data, isLoading: false }),
+      }),
+    },
     SELECT_SUGGESTION: [
       {
         cond: 'isEditing',

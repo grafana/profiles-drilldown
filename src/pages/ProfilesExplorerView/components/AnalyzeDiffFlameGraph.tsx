@@ -2,6 +2,7 @@ import { css } from '@emotion/css';
 import { createAssistantContextItem, useAssistant } from '@grafana/assistant';
 import { t } from '@grafana/i18n';
 import { displayError } from '@shared/domain/displayStatus';
+import { useOptionalQuerySession } from '@shared/infrastructure/query-session/DrilldownQuerySession';
 import React from 'react';
 
 import { OpenAssistantButtonAsync } from './OpenAssistantButtonAsync';
@@ -22,6 +23,7 @@ export function AnalyzeDiffFlameGraph({
   fetchParams,
 }: AnalyzeDiffFlameGraphProps) {
   const { isAvailable } = useAssistant();
+  const querySession = useOptionalQuerySession();
 
   if (!isAvailable) {
     return null;
@@ -43,7 +45,8 @@ export function AnalyzeDiffFlameGraph({
               isDiff,
               fetchParams,
               dataSourceUid,
-              profileMetricId
+              profileMetricId,
+              querySession
             );
 
             const prompts = buildPrompts({

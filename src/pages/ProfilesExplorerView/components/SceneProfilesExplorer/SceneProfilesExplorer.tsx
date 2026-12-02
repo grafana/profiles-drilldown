@@ -56,6 +56,7 @@ import { ServiceNameVariable } from '../../domain/variables/ServiceNameVariable/
 import { SpanSelectorVariable } from '../../domain/variables/SpanSelectorVariable';
 import { getKgSceneProps } from '../../helpers/kgAnnotations';
 import { FavoritesDataSource } from '../../infrastructure/favorites/FavoritesDataSource';
+import { FlameGraphDataSource } from '../../infrastructure/flame-graph/FlameGraphDataSource';
 import { LabelsDataSource } from '../../infrastructure/labels/LabelsDataSource';
 import { TimelineDataSource } from '../../infrastructure/timeseries/TimelineDataSource';
 import { SeriesDataSource } from '../../infrastructure/series/SeriesDataSource';
@@ -346,6 +347,7 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     try {
       sceneUtils.registerRuntimeDataSource({ dataSource: new SeriesDataSource() });
       sceneUtils.registerRuntimeDataSource({ dataSource: new TimelineDataSource() });
+      sceneUtils.registerRuntimeDataSource({ dataSource: new FlameGraphDataSource() });
       sceneUtils.registerRuntimeDataSource({ dataSource: new FavoritesDataSource() });
       sceneUtils.registerRuntimeDataSource({ dataSource: new LabelsDataSource() });
     } catch (error) {

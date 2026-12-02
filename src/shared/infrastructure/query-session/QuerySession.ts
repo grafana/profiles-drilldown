@@ -22,19 +22,91 @@ export type TimelineRequest = {
   step: number;
   group_by?: string[];
   limit?: string;
+  exemplar_type?: 'EXEMPLAR_TYPE_INDIVIDUAL';
+};
+export type TimelinePoint = {
+  timestamp: string;
+  value?: number;
+  exemplars?: Array<{
+    timestamp: string;
+    profile_id: string;
+    value?: string;
+    labels?: Array<{ name: string; value: string }>;
+  }>;
 };
 export type TimelineWindow = {
   ranking_changed?: boolean;
   series?: Array<{
     labels?: Array<{ name: string; value: string }>;
-    points?: Array<{ timestamp: string; value?: number }>;
+    points?: TimelinePoint[];
   }>;
+};
+
+export type StacktracesRequest = {
+  profile_typeID: string;
+  label_selector: string;
+  start: string;
+  end: string;
+  max_nodes?: string;
+  format?: 'PROFILE_FORMAT_FLAMEGRAPH' | 'PROFILE_FORMAT_DOT' | 'PROFILE_FORMAT_PPROF';
+  stack_trace_selector?: {
+    call_site: Array<{ name: string }>;
+  };
+  profile_id_selector?: string[];
+  span_selector?: string[];
+};
+
+export type WireFlameGraph = {
+  names?: string[];
+  levels?: Array<{ values?: Array<string | number> }>;
+  total?: string | number;
+  max_self?: string | number;
+};
+
+export type WirePprofProfile = {
+  sample_type?: Array<{ type?: string | number; unit?: string | number }>;
+  sample?: Array<{ location_id?: Array<string | number>; value?: Array<string | number> }>;
+  mapping?: Array<{ id?: string | number; build_id?: string | number }>;
+  location?: Array<{
+    id?: string | number;
+    mapping_id?: string | number;
+    line?: Array<{ function_id?: string | number; line?: string | number }>;
+  }>;
+  function?: Array<{
+    id?: string | number;
+    name?: string | number;
+    system_name?: string | number;
+    filename?: string | number;
+    start_line?: string | number;
+  }>;
+  string_table?: string[];
+  default_sample_type?: string | number;
+};
+
+export type StacktracesResponse = {
+  flamegraph?: WireFlameGraph;
+  dot?: string;
+  pprof?: {
+    profile?: WirePprofProfile;
+  };
+};
+
+export type StacktracesPreview = {
+  start?: string | number;
+  end?: string | number;
+  result?: StacktracesResponse;
+};
+
+export type StacktracesOptions = {
+  preview?: boolean;
+  onPreview?: (preview: StacktracesPreview) => void;
 };
 
 type Pending = {
   rootId: string;
   result: MetadataResult;
   nextToken?: string;
+  onProgress?: (result: MetadataResult) => void;
   resolve: (result: MetadataResult) => void;
   reject: (error: Error) => void;
   cleanup: () => void;
@@ -92,7 +164,11 @@ export class QuerySession {
     return this.opening;
   }
 
-  async query(query: MetadataQuery, signal?: AbortSignal): Promise<MetadataResult> {
+  async query(
+    query: MetadataQuery,
+    signal?: AbortSignal,
+    onProgress?: (result: MetadataResult) => void
+  ): Promise<MetadataResult> {
     if (signal?.aborted) {
       throw new DOMException('Metadata query cancelled', 'AbortError');
     }
@@ -114,6 +190,7 @@ export class QuerySession {
       };
       const pending: Pending = {
         rootId: id,
+        onProgress,
         result: { names: [], labelsSet: [] },
         resolve,
         reject,
@@ -126,6 +203,14 @@ export class QuerySession {
   }
 
   private timelines = new Map<string, { window: (value: TimelineWindow) => void; finish: (error?: Error) => void }>();
+  private stacktraces = new Map<
+    string,
+    {
+      result?: StacktracesResponse;
+      onPreview?: (preview: StacktracesPreview) => void;
+      finish: (error?: Error) => void;
+    }
+  >();
 
   async timeline(
     request: TimelineRequest,
@@ -153,6 +238,52 @@ export class QuerySession {
       this.timelines.set(id, { window, finish });
       signal.addEventListener('abort', abort, { once: true });
       this.send({ id, select_series: request });
+    });
+  }
+
+  async selectMergeStacktraces(
+    request: StacktracesRequest,
+    signal?: AbortSignal,
+    options?: StacktracesOptions
+  ): Promise<StacktracesResponse> {
+    if (signal?.aborted) {
+      throw new DOMException('Stacktraces query cancelled', 'AbortError');
+    }
+    await this.waitForOpen(signal);
+    if (signal?.aborted) {
+      throw new DOMException('Stacktraces query cancelled', 'AbortError');
+    }
+    const id = String(++this.sequence);
+    return new Promise((resolve, reject) => {
+      const entry: {
+        result?: StacktracesResponse;
+        onPreview?: (preview: StacktracesPreview) => void;
+        finish: (error?: Error) => void;
+      } = {
+        onPreview: options?.onPreview,
+        finish: (error?: Error) => {
+          this.stacktraces.delete(id);
+          signal?.removeEventListener('abort', abort);
+          if (error) {
+            reject(error);
+          } else if (entry.result !== undefined) {
+            resolve(entry.result);
+          } else {
+            reject(new Error('Missing stacktraces response'));
+          }
+        },
+      };
+      const abort = () => {
+        this.cancel(id);
+        entry.finish(new DOMException('Stacktraces query cancelled', 'AbortError'));
+      };
+      this.stacktraces.set(id, entry);
+      signal?.addEventListener('abort', abort, { once: true });
+      this.send({
+        id,
+        ...(options?.preview ? { preview: true } : {}),
+        select_merge_stacktraces: request,
+      });
     });
   }
 
@@ -212,15 +343,10 @@ export class QuerySession {
       this.strings = [];
       return;
     }
-    const timeline = this.timelines.get(frame.id);
-    if (timeline) {
-      if (frame.timeline) {
-        timeline.window(frame.timeline);
-      } else if (frame.error) {
-        timeline.finish(new Error(`${frame.error.code}: ${frame.error.message}`));
-      } else if (frame.complete) {
-        timeline.finish();
-      }
+    if (this.receiveTimeline(frame)) {
+      return;
+    }
+    if (this.receiveStacktraces(frame)) {
       return;
     }
     const pending = this.pending.get(frame.id);
@@ -230,6 +356,38 @@ export class QuerySession {
       this.pending.delete(frame.id);
       this.receiveCompletion(frame, pending);
     }
+  }
+
+  private receiveTimeline(frame: any) {
+    const timeline = this.timelines.get(frame.id);
+    if (timeline) {
+      if (frame.timeline) {
+        timeline.window(frame.timeline);
+      } else if (frame.error) {
+        timeline.finish(new Error(`${frame.error.code}: ${frame.error.message}`));
+      } else if (frame.complete) {
+        timeline.finish();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  private receiveStacktraces(frame: any) {
+    const stacktrace = this.stacktraces.get(frame.id);
+    if (stacktrace) {
+      if (frame.stacktraces_preview) {
+        stacktrace.onPreview?.(frame.stacktraces_preview);
+      } else if (frame.stacktraces) {
+        stacktrace.result = frame.stacktraces;
+      } else if (frame.error) {
+        stacktrace.finish(new Error(`${frame.error.code}: ${frame.error.message}`));
+      } else if (frame.complete) {
+        stacktrace.finish();
+      }
+      return true;
+    }
+    return false;
   }
 
   private receivePage(page: any, pending?: Pending) {
@@ -253,6 +411,7 @@ export class QuerySession {
       pending.result.names.push(...names);
       pending.result.labelsSet.push(...labelsSet);
       pending.nextToken = page.next_token;
+      pending.onProgress?.({ names: [...pending.result.names], labelsSet: [...pending.result.labelsSet] });
     }
   }
 
@@ -297,6 +456,9 @@ export class QuerySession {
     this.pending.clear();
     for (const timeline of this.timelines.values()) {
       timeline.finish(error);
+    }
+    for (const stacktrace of this.stacktraces.values()) {
+      stacktrace.finish(error);
     }
     this.strings = [];
     this.epoch = 0;

@@ -40,6 +40,26 @@ describe('QueryBuilder session labels', () => {
     expect(repository.listLabelValues).toHaveBeenCalledWith({ ...context.inputParams, label: 'env' });
   });
 
+  it('shows and selects early results, ignoring pages after the suggestion request is left', () => {
+    let progress: ((items: Array<{ value: string; label: string }>) => void) | undefined;
+    repository.listLabels = jest.fn(({ onProgress }) => {
+      progress = onProgress;
+      return new Promise(() => {});
+    });
+    const { actor } = buildStateMachine(context.inputParams, repository);
+    actor.start();
+    actor.send({ type: 'START_INPUT' });
+    const items = [{ value: 'env', label: 'env' }];
+    progress!(items);
+    expect(actor.getSnapshot().context.suggestions.items).toEqual(items);
+    expect(actor.getSnapshot().context.suggestions.isLoading).toBe(false);
+    actor.send({ type: 'SELECT_SUGGESTION', data: items[0] } as QueryBuilderEvent);
+    expect(actor.getSnapshot().context.filters[0].attribute).toEqual(items[0]);
+    progress!([{ value: 'stale', label: 'stale' }]);
+    expect(actor.getSnapshot().context.suggestions.items).not.toContainEqual({ value: 'stale', label: 'stale' });
+    actor.stop();
+  });
+
   it('cancels only its injected repository', () => {
     createActions({ labelsRepository: repository }).cancelAllLoad(context);
     expect(repository.cancel).toHaveBeenCalledWith({ dataSourceUid: 'pyroscope-abc', reason: 'Discarded by user' });

@@ -13,6 +13,7 @@ import {
   filterExpressionWithLeadingComma,
 } from '../../../domain/variables/FiltersVariable/filterExpressionWithLeadingComma';
 import { buildFlameGraphQueryRunner } from '../buildFlameGraphQueryRunner';
+import { FLAME_GRAPH_SOURCE } from '../FlameGraphDataSource';
 
 jest.mock('../../withPreventInvalidQuery', () => ({
   withPreventInvalidQuery: (runner: any) => runner,
@@ -33,6 +34,24 @@ function getLabelSelector(runner: any): string {
 }
 
 describe('buildFlameGraphQueryRunner', () => {
+  it('uses the session flamegraph runtime datasource and $dataSource uid', () => {
+    const runner = buildFlameGraphQueryRunner({
+      maxNodes: 2048,
+      spanSelector: 'span-1',
+      profileIdSelector: 'prof-1',
+    });
+
+    expect(runner.state.datasource).toEqual(FLAME_GRAPH_SOURCE);
+    expect(runner.state.queries[0]).toMatchObject({
+      refId: 'profile',
+      sourceUid: '$dataSource',
+      profileTypeId: '$profileMetricId',
+      maxNodes: 2048,
+      spanSelector: ['span-1'],
+      profileIdSelector: ['prof-1'],
+    });
+  });
+
   describe('extraFilterVariables', () => {
     it('appends extraFilterVariables to the label selector', () => {
       const runner = buildFlameGraphQueryRunner({

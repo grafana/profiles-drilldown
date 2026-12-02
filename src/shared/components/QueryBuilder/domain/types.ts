@@ -115,6 +115,7 @@ export type ChangeInputParamsEvent = { type: 'CHANGE_INPUT_PARAMS'; data: InputP
 type ExecuteQueryEvent = { type: 'EXECUTE_QUERY' };
 
 export type QueryBuilderEvent =
+  | { type: 'SUGGESTIONS_PROGRESS'; data: Suggestions }
   | StartEvent
   | SelectEvent
   | DiscardEvent

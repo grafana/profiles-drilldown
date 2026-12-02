@@ -16,34 +16,31 @@ export const loadLabels: StateNodeConfig<
       isLoading: true,
     }),
   }),
-  invoke: {
-    id: 'fetchLabels',
-    src: 'fetchLabels',
-    onDone: {
-      target: 'displayLabels',
-      actions: assign({
-        suggestions: (context, event) => ({
-          ...context.suggestions,
-          items: (event.data as Suggestions).filter(
-            ({ value }) => !context.filters.some((filter) => filter.attribute?.value === value)
-          ),
-          isLoading: false,
-        }),
+  always: 'displayLabels',
+};
+
+const invoke: NonNullable<typeof loadLabels.invoke> = {
+  id: 'fetchLabels',
+  src: 'fetchLabels',
+  onDone: {
+    actions: assign({
+      suggestions: (context, event) => ({
+        ...context.suggestions,
+        items: (event.data as Suggestions).filter(
+          ({ value }) => !context.filters.some((filter) => filter.attribute?.value === value)
+        ),
+        isLoading: false,
       }),
-    },
-    onError: {
-      target: 'displayLabels',
-      actions: assign({
-        suggestions: (context, event) => ({
-          ...context.suggestions,
-          isLoading: false,
-          error: event.data,
-        }),
-      }),
-    },
+    }),
   },
-  on: {
-    DISCARD_SUGGESTIONS: 'idle',
+  onError: {
+    actions: assign({
+      suggestions: (context, event) => ({
+        ...context.suggestions,
+        isLoading: false,
+        error: event.data,
+      }),
+    }),
   },
 };
 
@@ -52,6 +49,7 @@ export const displayLabels: StateNodeConfig<
   State<QueryBuilderContext, QueryBuilderEvent>,
   QueryBuilderEvent
 > = {
+  invoke,
   entry: assign({
     suggestions: (context) => ({
       ...context.suggestions,
@@ -62,6 +60,15 @@ export const displayLabels: StateNodeConfig<
   }),
   on: {
     DISCARD_SUGGESTIONS: 'idle',
+    SUGGESTIONS_PROGRESS: {
+      actions: assign({
+        suggestions: (context, event) => ({
+          ...context.suggestions,
+          items: event.data.filter(({ value }) => !context.filters.some((filter) => filter.attribute?.value === value)),
+          isLoading: false,
+        }),
+      }),
+    },
     SELECT_SUGGESTION: [
       {
         cond: 'isEditing',

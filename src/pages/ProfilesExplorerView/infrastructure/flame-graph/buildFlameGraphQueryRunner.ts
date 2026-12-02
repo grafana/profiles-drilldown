@@ -1,9 +1,9 @@
 import { SceneQueryRunner } from '@grafana/scenes';
 import { quoteLabelName } from '@shared/components/QueryBuilder/domain/helpers/quoteLabelName';
 
-import { PYROSCOPE_DATA_SOURCE } from '../pyroscope-data-sources';
 import { TimeSeriesQueryRunnerParams } from '../timeseries/TimeSeriesQueryRunnerParams';
 import { withPreventInvalidQuery } from '../withPreventInvalidQuery';
+import { FLAME_GRAPH_SOURCE } from './FlameGraphDataSource';
 
 type FlameGraphQueryRunnerParams = TimeSeriesQueryRunnerParams & {
   maxNodes?: number;
@@ -28,10 +28,11 @@ export function buildFlameGraphQueryRunner({
     .join(',');
 
   const queryRunner = new SceneQueryRunner({
-    datasource: PYROSCOPE_DATA_SOURCE,
+    datasource: FLAME_GRAPH_SOURCE,
     queries: [
       {
         refId: 'profile',
+        sourceUid: '$dataSource',
         queryType: 'profile',
         profileTypeId: '$profileMetricId',
         labelSelector: `{${selector}${filterVariable('filters')}${extraVars}}`,

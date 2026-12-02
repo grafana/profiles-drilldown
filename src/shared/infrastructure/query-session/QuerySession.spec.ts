@@ -56,6 +56,23 @@ describe('QuerySession', () => {
     session.close();
   });
 
+  it('publishes cumulative snapshots before completion', async () => {
+    const session = new QuerySession('test', '3.1.0');
+    const progress = jest.fn();
+    const result = session.query(query, undefined, progress);
+    const socket = Socket.instances[0];
+    socket.onopen?.();
+    await Promise.resolve();
+    socket.frame({ id: '1', page: { strings: { values: ['env', 'region'] }, refs: [0] } });
+    expect(progress).toHaveBeenLastCalledWith({ names: ['env'], labelsSet: [] });
+    socket.frame({ id: '1', page: { refs: [1] } });
+    expect(progress).toHaveBeenLastCalledWith({ names: ['env', 'region'], labelsSet: [] });
+    expect(progress.mock.calls[0][0].names).toEqual(['env']);
+    socket.frame({ id: '1', complete: { query_complete: true } });
+    expect((await result).names).toEqual(['env', 'region']);
+    session.close();
+  });
+
   it('follows cursors and applies ordered dictionary resets', async () => {
     const session = new QuerySession('test', '3.1.0');
     const result = session.query(query);
@@ -165,6 +182,124 @@ describe('QuerySession', () => {
     controller.abort();
     await expect(result).rejects.toMatchObject({ name: 'AbortError' });
     expect(Socket.instances[0].close).not.toHaveBeenCalled();
+    session.close();
+  });
+
+  it('streams stacktraces previews before resolving the final flamegraph', async () => {
+    const session = new QuerySession('test', '3.1.0');
+    const onPreview = jest.fn();
+    const result = session.selectMergeStacktraces(
+      {
+        profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+        label_selector: '{service_name="api"}',
+        start: '1',
+        end: '120000',
+        max_nodes: '1024',
+        profile_id_selector: ['profile-1'],
+      },
+      undefined,
+      { preview: true, onPreview }
+    );
+    const socket = Socket.instances[0];
+    socket.onopen?.();
+    await Promise.resolve();
+
+    expect(socket.sent[0]).toEqual({
+      id: '1',
+      preview: true,
+      select_merge_stacktraces: {
+        profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+        label_selector: '{service_name="api"}',
+        start: '1',
+        end: '120000',
+        max_nodes: '1024',
+        profile_id_selector: ['profile-1'],
+      },
+    });
+
+    socket.frame({
+      id: '1',
+      stacktraces_preview: {
+        start: '60001',
+        end: '120000',
+        result: {
+          flamegraph: {
+            names: ['total', 'preview_fn'],
+            levels: [{ values: ['0', '10', '0', '0'] }, { values: ['0', '10', '10', '1'] }],
+            total: '10',
+            max_self: '10',
+          },
+        },
+      },
+    });
+
+    expect(onPreview).toHaveBeenCalledTimes(1);
+    expect(onPreview).toHaveBeenCalledWith(
+      expect.objectContaining({
+        start: '60001',
+        end: '120000',
+      })
+    );
+
+    socket.frame({
+      id: '1',
+      stacktraces: {
+        flamegraph: {
+          names: ['total', 'full_fn'],
+          levels: [{ values: ['0', '100', '0', '0'] }, { values: ['0', '100', '100', '1'] }],
+          total: '100',
+          max_self: '100',
+        },
+      },
+    });
+    socket.frame({ id: '1', complete: { query_complete: true } });
+
+    await expect(result).resolves.toEqual({
+      flamegraph: {
+        names: ['total', 'full_fn'],
+        levels: [{ values: ['0', '100', '0', '0'] }, { values: ['0', '100', '100', '1'] }],
+        total: '100',
+        max_self: '100',
+      },
+    });
+    session.close();
+  });
+
+  it('cancels in-flight stacktraces requests on abort and surfaces server errors', async () => {
+    const session = new QuerySession('test', '3.1.0');
+    const controller = new AbortController();
+    const cancelled = session.selectMergeStacktraces(
+      {
+        profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+        label_selector: '{service_name="api"}',
+        start: '1',
+        end: '2',
+      },
+      controller.signal
+    );
+    const failed = session.selectMergeStacktraces({
+      profile_typeID: 'process_cpu:cpu:nanoseconds:cpu:nanoseconds',
+      label_selector: '{service_name="fail"}',
+      start: '1',
+      end: '2',
+    });
+
+    const socket = Socket.instances[0];
+    socket.onopen?.();
+    for (let i = 0; i < 4; i++) {
+      await Promise.resolve();
+    }
+
+    const cancelledId = socket.sent.find((m) => m.select_merge_stacktraces?.label_selector === '{service_name="api"}')
+      ?.id;
+    const failedId = socket.sent.find((m) => m.select_merge_stacktraces?.label_selector === '{service_name="fail"}')?.id;
+
+    controller.abort();
+    await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' });
+    expect(socket.sent.at(-1)).toEqual({ id: '3', cancel: { target_id: cancelledId } });
+
+    socket.frame({ id: failedId, error: { code: 'query_failed', message: 'boom' } });
+    await expect(failed).rejects.toThrow('query_failed: boom');
     session.close();
   });
 });

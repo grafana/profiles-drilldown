@@ -1,5 +1,7 @@
 import { TimeRange } from '@grafana/data';
 import { parseQuery } from '@shared/domain/url-params/parseQuery';
+import { useOptionalQuerySession } from '@shared/infrastructure/query-session/DrilldownQuerySession';
+import { wirePprofToPprofProfile } from '@shared/infrastructure/query-session/stacktracesAdapters';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -48,6 +50,7 @@ export function useFetchFunctionsDetails({
   const { profileMetricId, labelsSelector, serviceId } = parseQuery(query);
   const [start, end] = [timeRange.from.unix(), timeRange.to.unix()];
   const { isLoggedIn: isGitHubLogged } = useGitHubContext();
+  const querySession = useOptionalQuerySession();
 
   const pprofApiClient = DataSourceProxyClientBuilder.build(dataSourceUid, PprofApiClient);
 
@@ -77,16 +80,37 @@ export function useFetchFunctionsDetails({
       defaultFunctionVersion,
       profileIdSelector,
     ],
-    queryFn: async () => {
-      const pprof = await pprofApiClient.selectMergeProfileJson({
-        profileMetricId,
-        labelsSelector,
-        start,
-        end,
-        stackTrace,
-        maxNodes: MAX_NODES,
-        profileIdSelector,
-      });
+    queryFn: async ({ signal }) => {
+      const pprof = querySession
+        ? wirePprofToPprofProfile(
+            (
+              await querySession.stacktraces(
+                dataSourceUid,
+                {
+                  profile_typeID: profileMetricId,
+                  label_selector: labelsSelector,
+                  start: String(start * 1000),
+                  end: String(end * 1000),
+                  format: 'PROFILE_FORMAT_PPROF',
+                  stack_trace_selector: {
+                    call_site: stackTrace.map((name) => ({ name })),
+                  },
+                  max_nodes: String(MAX_NODES),
+                  ...(profileIdSelector ? { profile_id_selector: [profileIdSelector] } : {}),
+                },
+                signal
+              )
+            ).pprof?.profile
+          )
+        : await pprofApiClient.selectMergeProfileJson({
+            profileMetricId,
+            labelsSelector,
+            start,
+            end,
+            stackTrace,
+            maxNodes: MAX_NODES,
+            profileIdSelector,
+          });
 
       const functionsDetails = convertPprofToFunctionDetails(stackTrace[stackTrace.length - 1], pprof).sort(
         sortByTotal
@@ -117,7 +141,10 @@ export function useFetchFunctionsDetails({
 
   return {
     isFetching,
-    error: pprofApiClient.isAbortError(queryError) ? null : queryError,
+    error:
+      pprofApiClient.isAbortError(queryError) || (queryError as Error | null)?.name === 'AbortError'
+        ? null
+        : queryError,
     functionsDetails,
   };
 }
