@@ -617,30 +617,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "表示する保存した検索がありません。",
-      "no-searches-tooltip": "読み込む保存した検索がありません",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "削除",
-      "saved-query-tooltip": "保存済みクエリを読み込む",
+      "saved-query-tooltip": "",
       "select": "選択",
       "select-pyroscope-query": "Pyroscope クエリを選択してください。",
-      "title": "以前に保存した検索を読み込む",
-      "tooltip": "保存された検索を読み込む"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "キャンセル",
       "close": "閉じる",
       "description-label": "説明",
-      "error-message": "この検索の保存中に予期しないエラーが発生しました。",
-      "existing-search-warning": "同じクエリを使用した、以前に保存した検索が存在します：{{title}}",
-      "info-message": "保存した検索はブラウザのローカルデータに保存され、このデバイスでのみ利用できます。",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "保存",
-      "saved-queries-tooltip": "保存済みクエリに保存",
-      "success-body": "検索が正常に保存されました。",
-      "success-message": "検索が正常に保存されました。",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "成功",
-      "title": "現在の検索を保存",
+      "title": "",
       "title-label": "タイトル",
-      "tooltip": "検索を保存"
+      "tooltip": ""
     }
   },
   "series": {

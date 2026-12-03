@@ -617,30 +617,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Tidak ada pencarian tersimpan untuk ditampilkan.",
-      "no-searches-tooltip": "Tidak ada pencarian tersimpan untuk dimuat",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Hapus",
-      "saved-query-tooltip": "Muat Kueri tersimpan",
+      "saved-query-tooltip": "",
       "select": "Pilih",
       "select-pyroscope-query": "Pilih kueri Pyroscope.",
-      "title": "Muat pencarian yang sudah disimpan sebelumnya",
-      "tooltip": "Muat pencarian tersimpan"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Batalkan",
       "close": "Tutup",
       "description-label": "Deskripsi",
-      "error-message": "Terjadi kesalahan tak terduga saat menyimpan pencarian ini.",
-      "existing-search-warning": "Ada pencarian yang sudah disimpan sebelumnya dengan kueri yang sama: {{title}}",
-      "info-message": "Pencarian tersimpan disimpan secara lokal di browser Anda dan hanya akan tersedia di perangkat ini.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Simpan",
-      "saved-queries-tooltip": "Simpan di Kueri tersimpan",
-      "success-body": "Pencarian berhasil disimpan.",
-      "success-message": "Pencarian berhasil disimpan.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Berhasil",
-      "title": "Simpan pencarian saat ini",
+      "title": "",
       "title-label": "Judul",
-      "tooltip": "Simpan pencarian"
+      "tooltip": ""
     }
   },
   "series": {
