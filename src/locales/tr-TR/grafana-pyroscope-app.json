@@ -618,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Gösterilecek kayıtlı arama yok.",
-      "no-searches-tooltip": "Yüklenecek kayıtlı arama yok",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Kaldır",
-      "saved-query-tooltip": "Kayıtlı sorguyu yükle",
+      "saved-query-tooltip": "",
       "select": "Seçin",
       "select-pyroscope-query": "Lütfen bir Pyroscope sorgusu seçin.",
-      "title": "Önceden kaydedilmiş bir aramayı yükleyin",
-      "tooltip": "Kayıtlı aramayı yükle"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "İptal et",
       "close": "Kapat",
       "description-label": "Açıklama",
-      "error-message": "Bu arama kaydedilirken beklenmeyen bir hata oluştu.",
-      "existing-search-warning": "Aynı sorguya sahip, daha önceden kaydedilmiş bir arama var: {{title}}",
-      "info-message": "Kayıtlı aramalar tarayıcınızda yerel olarak depolanır ve yalnızca bu cihazda kullanılabilir.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Kaydet",
-      "saved-queries-tooltip": "Kayıtlı sorgulara kaydet",
-      "success-body": "Arama başarıyla kaydedildi.",
-      "success-message": "Arama başarıyla kaydedildi.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Başarılı",
-      "title": "Mevcut aramayı kaydet",
+      "title": "",
       "title-label": "Başlık",
-      "tooltip": "Aramayı kaydet"
+      "tooltip": ""
     }
   },
   "series": {

@@ -618,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Nincsenek megjeleníthető mentett keresések.",
-      "no-searches-tooltip": "Nincsenek betölthető mentett keresések",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Eltávolítás",
-      "saved-query-tooltip": "Mentett lekérdezés betöltése",
+      "saved-query-tooltip": "",
       "select": "Kiválasztás",
       "select-pyroscope-query": "Válasszon egy Pyroscope-lekérdezést.",
-      "title": "Korábban mentett keresés betöltése",
-      "tooltip": "Mentett keresés betöltése"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Mégse",
       "close": "Bezárás",
       "description-label": "Leírás",
-      "error-message": "Váratlan hiba történt a keresés mentése közben.",
-      "existing-search-warning": "Már létezik egy korábban mentett keresés ugyanezzel a lekérdezéssel: {{title}}",
-      "info-message": "A mentett kereséseket a böngésző helyileg tárolja, így azok csak ezen az eszközön lesznek elérhetőek.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Mentés",
-      "saved-queries-tooltip": "Mentés a mentett lekérdezések közé",
-      "success-body": "Keresés sikeresen mentve.",
-      "success-message": "Keresés sikeresen mentve.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Sikerült",
-      "title": "Aktuális keresés mentése",
+      "title": "",
       "title-label": "Cím",
-      "tooltip": "Keresés mentése"
+      "tooltip": ""
     }
   },
   "series": {

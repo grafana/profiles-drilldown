@@ -618,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Inga sparade sökningar att visa.",
-      "no-searches-tooltip": "Inga sparade sökningar att läsa in",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Ta bort",
-      "saved-query-tooltip": "Läs in sparad fråga",
+      "saved-query-tooltip": "",
       "select": "Välj",
       "select-pyroscope-query": "Välj en Pyroscope-fråga.",
-      "title": "Läs in en tidigare sparad sökning",
-      "tooltip": "Läs in sparad sökning"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Avbryt",
       "close": "Stäng",
       "description-label": "Beskrivning",
-      "error-message": "Ett oväntat fel uppstod när denna sökning skulle sparas.",
-      "existing-search-warning": "Det finns en tidigare sparad sökning med samma fråga: {{title}}",
-      "info-message": "Sparade sökningar lagras lokalt i din webbläsare och kommer endast att vara tillgängliga på den här enheten.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Spara",
-      "saved-queries-tooltip": "Spara i Sparade frågor",
-      "success-body": "Sökningen har sparats.",
-      "success-message": "Sökningen har sparats.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Lyckades",
-      "title": "Spara aktuell sökning",
+      "title": "",
       "title-label": "Titel",
-      "tooltip": "Spara sökning"
+      "tooltip": ""
     }
   },
   "series": {

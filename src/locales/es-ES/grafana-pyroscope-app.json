@@ -618,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "No hay búsquedas guardadas para mostrar.",
-      "no-searches-tooltip": "No hay búsquedas guardadas para cargar.",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Eliminar",
-      "saved-query-tooltip": "Cargar una consulta guardada",
+      "saved-query-tooltip": "",
       "select": "Seleccionar",
       "select-pyroscope-query": "Selecciona una consulta de Pyroscope.",
-      "title": "Carga una búsqueda guardada anteriormente",
-      "tooltip": "Permite cargar una búsqueda guardada."
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Cancelar",
       "close": "Cerrar",
       "description-label": "Descripción",
-      "error-message": "Se ha producido un error inesperado al guardar esta búsqueda.",
-      "existing-search-warning": "Hay una búsqueda guardada anteriormente con la misma consulta: {{title}}",
-      "info-message": "Las búsquedas guardadas se almacenan localmente en tu navegador y solo estarán disponibles en este dispositivo.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Guardar",
-      "saved-queries-tooltip": "Guardar en Consultas guardadas",
-      "success-body": "Búsqueda guardada correctamente.",
-      "success-message": "Búsqueda guardada correctamente.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Completado con éxito",
-      "title": "Guardar búsqueda actual",
+      "title": "",
       "title-label": "Título",
-      "tooltip": "Permite guardar una búsqueda."
+      "tooltip": ""
     }
   },
   "series": {
