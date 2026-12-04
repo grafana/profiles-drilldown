@@ -156,6 +156,8 @@ You can select to display the charts in a grid or one chart per row.
 The Labels view lets you navigate and analyze performance data through labels.
 This feature is crucial for identifying performance anomalies and understanding the behavior of different application segments under various conditions.
 
+Use the **Filters** bar to narrow the labels and values shown in this view. The counts next to each option in **Group by labels** update to match the filtered data.
+
 <!-- Screenshot hidden until major UI refresh: ![Labels view](/media/docs/explore-profiles/v1.17.0/profiles-drilldown-labels-v1.17.0.png) -->
 
 ### Flame graphs
