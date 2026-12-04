@@ -1,5 +1,39 @@
 # Changelog
 
+## [3.2.1](https://github.com/grafana/profiles-drilldown/compare/v3.2.0...v3.2.1) (2026-12-04)
+
+
+### 🐛 Bug Fixes
+
+* align saved query icons, labels, and order with the panel editor ([#1260](https://github.com/grafana/profiles-drilldown/issues/1260)) ([e7ff5e8](https://github.com/grafana/profiles-drilldown/commit/e7ff5e8c3051fa3562fbe4c12a663e1c69b1c012))
+* **deps:** bump pnpm overrides for CVE remediation ([#1259](https://github.com/grafana/profiles-drilldown/issues/1259)) ([7c447b8](https://github.com/grafana/profiles-drilldown/commit/7c447b86793647b9176941edb73e42310449ba7d))
+* **security/high/:** update dependency dompurify to ~3.5.0 [security] ([#1281](https://github.com/grafana/profiles-drilldown/issues/1281)) ([a685e4d](https://github.com/grafana/profiles-drilldown/commit/a685e4d91f7cfb5541d613fa92a831658557c945))
+* **security/medium/samples/rideshare:** update module go.opentelemetry.io/otel/sdk to v1.47.0 [security] ([#1255](https://github.com/grafana/profiles-drilldown/issues/1255)) ([1ba0a85](https://github.com/grafana/profiles-drilldown/commit/1ba0a852e68644cd8e88d352b7c650f25745c54a))
+* **security/medium/samples/rideshare:** update module go.opentelemetry.io/otel/trace to v1.47.0 [security] ([#1256](https://github.com/grafana/profiles-drilldown/issues/1256)) ([22bd9ee](https://github.com/grafana/profiles-drilldown/commit/22bd9eed62bf3a6aacd9c8bd253f588a2635ad02))
+* **security/medium/:** update dependency glob@&gt;=9 &lt;14.0.2 to v14.0.6 [security] ([#1267](https://github.com/grafana/profiles-drilldown/issues/1267)) ([1530fc4](https://github.com/grafana/profiles-drilldown/commit/1530fc4ee45f72a495c43a343dc66a2b8ee2fa87))
+
+
+### 📝 Documentation
+
+* document flame graph tooltips and sandwich view ([#1279](https://github.com/grafana/profiles-drilldown/issues/1279)) ([8947cd3](https://github.com/grafana/profiles-drilldown/commit/8947cd3e55c25c8125ade454b6bcbb0a11e86ee1))
+* document Labels filters on group-by panels and counts ([#1280](https://github.com/grafana/profiles-drilldown/issues/1280)) ([ffae762](https://github.com/grafana/profiles-drilldown/commit/ffae76274038c3e0835c872a88315c9111c57a7d))
+
+
+### 🧹 Chore
+
+* bump @grafana/create-plugin configuration to 10.0.0 ([#1263](https://github.com/grafana/profiles-drilldown/issues/1263)) ([34a1a15](https://github.com/grafana/profiles-drilldown/commit/34a1a156cb2a044baf652b69b7f828dc1fb9554e))
+* **deps:** update ca trust base images [security] ([#1264](https://github.com/grafana/profiles-drilldown/issues/1264)) ([aa88f86](https://github.com/grafana/profiles-drilldown/commit/aa88f86bc0eaf60e9b869acf038ecb08418819da))
+* **deps:** update dependency @swc/core to v1.16.22 ([#1265](https://github.com/grafana/profiles-drilldown/issues/1265)) ([a284295](https://github.com/grafana/profiles-drilldown/commit/a284295ef274ce4cf0f35a273f3d3b4366103829))
+* **deps:** update dependency @swc/helpers to v0.5.24 ([#1266](https://github.com/grafana/profiles-drilldown/issues/1266)) ([05d68a8](https://github.com/grafana/profiles-drilldown/commit/05d68a8298cf58f78ac185ab960a8c1c804442db))
+* **deps:** update dependency @types/lodash to v4.17.28 ([#1268](https://github.com/grafana/profiles-drilldown/issues/1268)) ([a2240c6](https://github.com/grafana/profiles-drilldown/commit/a2240c6e5bad607bef8ec042df9c7f9c2f274732))
+* **deps:** update dependency @types/react to v18.3.32 ([#1269](https://github.com/grafana/profiles-drilldown/issues/1269)) ([7651159](https://github.com/grafana/profiles-drilldown/commit/765115978080a4c9f4369b885d588362924794a8))
+* **deps:** update dependency jest-canvas-mock to v2.5.8 ([#1271](https://github.com/grafana/profiles-drilldown/issues/1271)) ([dfb44d3](https://github.com/grafana/profiles-drilldown/commit/dfb44d3f5604f75925a38b3c9799dde613928748))
+* **deps:** update dependency minimatch@&gt;=7 &lt;11.0.1 to v11.0.9 ([#1272](https://github.com/grafana/profiles-drilldown/issues/1272)) ([6a15829](https://github.com/grafana/profiles-drilldown/commit/6a15829d9b09a65755bc7f4daa4f2ff9db964851))
+* **deps:** update dependency semver@6 to v7.8.6 ([#1273](https://github.com/grafana/profiles-drilldown/issues/1273)) ([1ccb4ba](https://github.com/grafana/profiles-drilldown/commit/1ccb4ba52c728fe249ffc9fbe7a14fc659efce22))
+* **deps:** update eslint ([#1274](https://github.com/grafana/profiles-drilldown/issues/1274)) ([c4b1e04](https://github.com/grafana/profiles-drilldown/commit/c4b1e04004df94973b71525cdd81a61eb532ce39))
+* **deps:** update grafana/plugin-actions/bundle-size action to v1.1.2 ([#1275](https://github.com/grafana/profiles-drilldown/issues/1275)) ([cb8f961](https://github.com/grafana/profiles-drilldown/commit/cb8f961020293736a455c622bed62fd13ac46d32))
+* **deps:** update node.js to v24.22.3 ([#1276](https://github.com/grafana/profiles-drilldown/issues/1276)) ([e7852ac](https://github.com/grafana/profiles-drilldown/commit/e7852ac7a98f5d7bb18a8c26b176ab62db4aaca8))
+
 ## [3.2.0](https://github.com/grafana/profiles-drilldown/compare/v3.1.0...v3.2.0) (2026-11-12)
 
 
