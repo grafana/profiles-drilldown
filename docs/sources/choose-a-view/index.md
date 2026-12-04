@@ -6,6 +6,12 @@ keywords:
   - Concepts
 title: Choose a view
 menuTitle: Choose a view
+refs:
+  flame-graph-ui:
+    - pattern: /docs/grafana/
+      destination: /docs/grafana/<GRAFANA_VERSION>/panels-visualizations/visualizations/flame-graph/
+    - pattern: /docs/grafana-cloud/
+      destination: /docs/grafana-cloud/visualizations/panels-visualizations/visualizations/flame-graph/
 weight: 500
 ---
 
@@ -98,6 +104,8 @@ Determining which view to use frames the rest of your investigation.
 
 <li>Analyze the flame graph of a particular service, profile type, and label selection.</li>
 
+<li>Hover over a function to read its tooltip, or use <strong>Sandwich view</strong> to inspect its callers and callees.</li>
+
 <li>Use tools like <strong>Analyze with Assistant</strong> (Grafana Cloud) or <strong>Explain Flame Graph</strong> (Grafana open source), GitHub code view, and function details to get deeper insights into performance.</li>
 
 <li>Enable <strong>Exemplars</strong> to see individual profile markers on the timeseries and click one to inspect a single individual profile.</li>
@@ -172,12 +180,35 @@ You can also use line-level insights from the [GitHub integration](https://grafa
 In this view, you can also:
 
 - Search for functions in the flame graph.
+- Hover over a function to view its tooltip.
+- Open **Sandwich view** to inspect a function's callers and callees.
 - Change the color scheme.
 - Expand or collapse all call stacks.
 - Toggle between the top table, flame graph, and call tree, or show a combination of views.
 - Export profile data.
 
 <!-- Screenshot hidden until major UI refresh: ![Flame graphs](/media/docs/explore-profiles/v1.17.0/profiles-drilldown-flamegraph-2-v1.17.0.png) -->
+
+#### Inspect a function
+
+Hover over a function in the flame graph to open a tooltip.
+The tooltip shows the profile unit, **Total**, **Self**, and **Samples**.
+**Total** is the function plus everything it calls, and **Self** is the function itself.
+Each includes its percentage of the total.
+
+To inspect a function's callers and callees:
+
+1. Click the function in the flame graph.
+1. Select **Sandwich view**.
+
+Sandwich view shows **Callers** above the function and **Callees** below it.
+If the function appears in more than one place in the profile, sandwich view combines those contexts.
+
+From the top table, use the sandwich view action on a function row.
+
+To leave sandwich view, click **X** on the sandwich pill in the status bar.
+
+For the rest of the flame graph toolbar, table, and call tree, refer to [Flame graph](ref:flame-graph-ui).
 
 #### Export profile data
 
@@ -204,6 +235,9 @@ It normalizes the data by comparing the percentage of total time spent in each f
 This lets you compare two different queries that may have different total amounts of time spent in each function.
 
 Similar to a `git diff`, it takes the selected flame graphs and highlights the differences between them.
+
+Hover over a function to compare **Baseline**, **Comparison**, and **Diff** values in the tooltip.
+Sandwich view is also available here. The tooltip continues to show **Baseline**, **Comparison**, and **Diff**.
 
 To configure comparisons more quickly, you can use:
 

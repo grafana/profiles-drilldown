@@ -34,7 +34,7 @@ When you use Profiles Drilldown, your investigations usually follow these steps.
 
    - Select **Profile types** to review profile metrics for a service.
    - Select **Labels** to view labels for a service and refine the scope of your investigation.
-   - Select **Flame graph** to view the flame graph for a service.
+   - Select **Flame graph** to view the flame graph for a service. Hover over a function to read its tooltip, or click the function and select **Sandwich view**. For details, refer to [Inspect a function](../choose-a-view/#inspect-a-function).
 
      <!-- Screenshot hidden until major UI refresh: ![Select an Exploration type to begin](/media/docs/explore-profiles/v1.17.0/profiles-drilldown-exploration-bar-v1.17.0.png) -->
 
