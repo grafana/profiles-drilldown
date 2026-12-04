@@ -43,7 +43,9 @@ When you use Profiles Drilldown, your investigations usually follow these steps.
    - Use filter selectors in the filter bar to add labels and operators.
    - In **Labels** view, use **Include** or **Exclude** on areas of interest.
 
-   If **Labels** view shows no data, select a different service, profile type, or group-by label.
+   In **Labels** view, those filters limit which labels and values appear. They also update the counts in **Group by labels**. For example, if you filter to a single cluster, **Group by labels** and the charts show only matching labels and values.
+
+   If **Labels** view shows no data, change your filters or select a different service, profile type, or group-by label.
 
    <!-- Screenshot hidden until major UI refresh: ![Add filters](/media/docs/explore-profiles/v1.17.0/profiles-drilldown-labels-include-exclude-v1.17.0.png) -->
 
