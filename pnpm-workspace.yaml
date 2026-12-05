@@ -37,7 +37,7 @@ overrides:
   '@tanstack/eslint-plugin-query>@typescript-eslint/utils': ^8.67.0
   chokidar@4: 4.0.1
   'glob@>=9 <14.0.2': 14.0.6
-  'minimatch@>=7 <11.0.1': 11.0.9
+  'minimatch@>=7 <11.0.1': 11.0.10
   # Grafana externalizes React Router v6 until its upstream router migration lands:
   # https://github.com/grafana/grafana/issues/129933
   # Keep transitive v6 dependencies aligned with the host runtime.
@@ -51,3 +51,5 @@ minimumReleaseAgeExclude:
   - glob@14.0.6
   # Renovate security update: dompurify@3.5.0
   - dompurify@3.5.0
+  # Renovate security update: minimatch@11.0.10
+  - minimatch@11.0.10
