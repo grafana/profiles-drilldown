@@ -620,30 +620,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Brak zapisanych wyszukiwań do wyświetlenia.",
-      "no-searches-tooltip": "Brak zapisanych wyszukiwań do wczytania",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Usuń",
-      "saved-query-tooltip": "Wczytaj zapisane zapytanie",
+      "saved-query-tooltip": "",
       "select": "Wybierz",
       "select-pyroscope-query": "Wybierz zapytanie Pyroscope.",
-      "title": "Wczytaj zapisane wcześniej wyszukiwanie",
-      "tooltip": "Wczytaj zapisane wyszukiwanie"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Anuluj",
       "close": "Zamknij",
       "description-label": "Opis",
-      "error-message": "Podczas zapisywania tego wyszukiwania wystąpił nieoczekiwany błąd.",
-      "existing-search-warning": "Istnieje już zapisane wyszukiwanie z tym samym zapytaniem: {{title}}",
-      "info-message": "Zapisane wyszukiwania są przechowywane lokalnie w przeglądarce i będą dostępne tylko na tym urządzeniu.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Zapisz",
-      "saved-queries-tooltip": "Dodaj do zapisanych zapytań",
-      "success-body": "Wyszukiwanie zostało zapisane.",
-      "success-message": "Wyszukiwanie zostało zapisane.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Powodzenie",
-      "title": "Zapisz bieżące wyszukiwanie",
+      "title": "",
       "title-label": "Tytuł",
-      "tooltip": "Zapisz wyszukiwanie"
+      "tooltip": ""
     }
   },
   "series": {

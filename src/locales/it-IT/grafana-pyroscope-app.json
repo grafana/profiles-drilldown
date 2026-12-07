@@ -618,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Nessuna ricerca salvata da visualizzare.",
-      "no-searches-tooltip": "Nessuna ricerca salvata da caricare",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Rimuovi",
-      "saved-query-tooltip": "Carica query salvata",
+      "saved-query-tooltip": "",
       "select": "Seleziona",
       "select-pyroscope-query": "Seleziona una query Pyroscope.",
-      "title": "Carica una ricerca salvata in precedenza",
-      "tooltip": "Carica ricerca salvata"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Annulla",
       "close": "Chiudi",
       "description-label": "Descrizione",
-      "error-message": "Errore imprevisto durante il salvataggio di questa ricerca.",
-      "existing-search-warning": "È presente una ricerca salvata in precedenza con la stessa query: {{title}}",
-      "info-message": "Le ricerche salvate vengono archiviate localmente nel browser e saranno disponibili solo su questo dispositivo.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Salva",
-      "saved-queries-tooltip": "Salva in Query salvate",
-      "success-body": "Ricerca salvata correttamente.",
-      "success-message": "Ricerca salvata correttamente.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Operazione riuscita",
-      "title": "Salva ricerca corrente",
+      "title": "",
       "title-label": "Titolo",
-      "tooltip": "Salva ricerca"
+      "tooltip": ""
     }
   },
   "series": {

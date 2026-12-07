@@ -618,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Geen opgeslagen zoekopdrachten om weer te geven.",
-      "no-searches-tooltip": "Geen opgeslagen zoekopdrachten om te laden",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Verwijderen",
-      "saved-query-tooltip": "Opgeslagen query laden",
+      "saved-query-tooltip": "",
       "select": "Selecteren",
       "select-pyroscope-query": "Selecteer een Pyroscope-query.",
-      "title": "Een eerder opgeslagen zoekopdracht laden",
-      "tooltip": "Opgeslagen zoekopdracht laden"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Annuleren",
       "close": "Sluiten",
       "description-label": "Beschrijving",
-      "error-message": "Er is een onverwachte fout opgetreden bij het opslaan van deze zoekopdracht.",
-      "existing-search-warning": "Er is al een eerder opgeslagen zoekopdracht met dezelfde zoekterm: {{title}}",
-      "info-message": "Opgeslagen zoekopdrachten worden lokaal in je browser opgeslagen en zijn alleen op dit apparaat beschikbaar.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Opslaan",
-      "saved-queries-tooltip": "Opslaan in Opgeslagen query's",
-      "success-body": "Zoekopdracht is opgeslagen.",
-      "success-message": "Zoekopdracht is opgeslagen.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Succes",
-      "title": "Huidige zoekopdracht opslaan",
+      "title": "",
       "title-label": "Titel",
-      "tooltip": "Zoekopdracht opslaan"
+      "tooltip": ""
     }
   },
   "series": {

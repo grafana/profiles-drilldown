@@ -22,12 +22,12 @@ allowBuilds:
   unrs-resolver: true
 
 overrides:
-  semver@6: 7.8.5
+  semver@6: 7.8.6
   ua-parser-js: '>=2.0.10'
   undici-types: '>=6.28.0'
   i18next: ~26.4.0
   moment: ^2.31.0
-  dompurify: ~3.4.14
+  dompurify: ~3.5.0
   '@opentelemetry/core': '>=2.10.0'
   js-cookie: '>=3.0.8'
   serialize-javascript: ~7.1.0
@@ -36,12 +36,20 @@ overrides:
   js-yaml@3: ^4.3.2
   '@tanstack/eslint-plugin-query>@typescript-eslint/utils': ^8.67.0
   chokidar@4: 4.0.1
-  'glob@>=9 <14.0.2': 14.0.3
-  'minimatch@>=7 <11.0.1': 11.0.4
+  'glob@>=9 <14.0.2': 14.0.6
+  'minimatch@>=7 <11.0.1': 11.0.10
   # Grafana externalizes React Router v6 until its upstream router migration lands:
   # https://github.com/grafana/grafana/issues/129933
   # Keep transitive v6 dependencies aligned with the host runtime.
   'react-router@^6': ^6.30.6
 
+  '@hono/node-server': '>=2.1.6'
+  hono: '>=4.13.16'
 minimumReleaseAgeExclude:
   - '@grafana/plugin-compat@0.13.2'
+  # Renovate security update: glob@14.0.6
+  - glob@14.0.6
+  # Renovate security update: dompurify@3.5.0
+  - dompurify@3.5.0
+  # Renovate security update: minimatch@11.0.10
+  - minimatch@11.0.10
