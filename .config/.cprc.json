@@ -1,4 +1,6 @@
 {
   "version": "10.0.0",
-  "features": {}
+  "features": {
+    "useRspack": true
+  }
 }
