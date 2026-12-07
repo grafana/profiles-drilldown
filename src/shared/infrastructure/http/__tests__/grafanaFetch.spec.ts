@@ -202,6 +202,37 @@ describe('grafanaFetch', () => {
     expect(response).toBeInstanceOf(Response);
   });
 
+  it('should forward raw selectors in request.params for a diff', async () => {
+    proxy.mockResolvedValueOnce({
+      data: new Blob(['{}']),
+      status: 200,
+      statusText: 'OK',
+      ok: true,
+      headers: new Headers(),
+      redirected: false,
+      type: 'basic',
+      url: 'http://localhost',
+      config: { url: 'http://localhost' },
+    });
+
+    await grafanaFetch({
+      ...input,
+      routePath: 'pyroscope/render-diff',
+      params: { leftQuery: 'cpu{pod=~"a..b%"}', rightQuery: 'cpu{pod="worker"}' },
+      options: {},
+    });
+
+    expect(proxy).toHaveBeenCalledWith({
+      pluginId: 'grafana-pyroscope-datasource',
+      uid: 'pyroscope-abc',
+      routePath: 'pyroscope/render-diff',
+      showErrorAlert: false,
+      request: expect.objectContaining({
+        params: { leftQuery: 'cpu{pod=~"a..b%"}', rightQuery: 'cpu{pod="worker"}' },
+      }),
+    });
+  });
+
   it('should reject a missing datasource proxy response', async () => {
     proxy.mockResolvedValue(undefined);
 
