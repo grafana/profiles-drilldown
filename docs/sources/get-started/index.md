@@ -31,10 +31,10 @@ To use Profiles Drilldown with Grafana Cloud, you need:
 
 To use Profiles Drilldown with Grafana open source, you need:
 
-- Grafana 13.2.0 or later
-- Your own Grafana instance
-- Grafana 13.2.0 and later includes all Grafana Drilldown apps by default.
+- Your own Grafana instance running 13.4.1 or later
 - A configured Pyroscope data source
+
+Grafana includes all Grafana Drilldown apps by default.
 
 ## Explore your profile data
 

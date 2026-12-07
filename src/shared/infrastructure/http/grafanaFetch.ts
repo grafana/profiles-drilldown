@@ -5,6 +5,7 @@ interface GrafanaFetchInput {
   pluginId: string;
   uid: string;
   routePath: string;
+  params?: Record<string, string>;
   options: RequestInit;
 }
 
@@ -15,8 +16,9 @@ interface GrafanaResponseInput {
   headers?: Headers;
 }
 
-export function toProxyRequest(options: RequestInit) {
+export function toProxyRequest(options: RequestInit, params?: Record<string, string>) {
   return {
+    ...(params === undefined ? {} : { params }),
     method: options.method,
     headers: Object.fromEntries(new Headers(options.headers)),
     data: options.body,
@@ -78,14 +80,20 @@ export function toResponse({ data, status, statusText, headers }: GrafanaRespons
   return new Response(body, { status, statusText, headers });
 }
 
-export async function grafanaFetch({ pluginId, uid, routePath, options }: GrafanaFetchInput): Promise<Response> {
+export async function grafanaFetch({
+  pluginId,
+  uid,
+  routePath,
+  params,
+  options,
+}: GrafanaFetchInput): Promise<Response> {
   try {
     const response = await callDataSourcePluginProxy<Blob>({
       pluginId,
       uid,
       routePath,
       showErrorAlert: false,
-      request: toProxyRequest(options),
+      request: toProxyRequest(options, params),
     });
 
     if (response === undefined) {
