@@ -56,7 +56,16 @@ export class SceneLabelValuesHistogram extends SceneObjectBase<SceneLabelValuesH
   onActivate(item: GridItemData) {
     const { body } = this.state;
 
-    const sub = (body.state.$data as SceneDataTransformer)!.subscribeToState((newState) => {
+    const sub = (body.state.$data as SceneDataTransformer)!.subscribeToState((newState, prevState) => {
+      if (
+        newState.data?.state === LoadingState.Streaming &&
+        newState.data.series?.length &&
+        newState.data.series !== prevState.data?.series
+      ) {
+        body.setState(this.getConfig(item, newState.data.series));
+        return;
+      }
+
       if (newState.data?.state !== LoadingState.Done) {
         return;
       }

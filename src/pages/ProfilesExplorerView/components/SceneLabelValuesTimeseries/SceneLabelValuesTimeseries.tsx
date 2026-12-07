@@ -205,9 +205,10 @@ export class SceneLabelValuesTimeseries extends SceneObjectBase<SceneLabelValues
     if (
       newState.data?.state === LoadingState.Streaming &&
       newState.data.series?.length &&
-      newState.data.series.length !== prevState.data?.series?.length
+      newState.data.series !== prevState.data?.series
     ) {
       this.updateBodyConfig(newState.data.series);
+      this.publishEvent(new EventTimeseriesDataReceived({ series: newState.data.series, streaming: true }), true);
     }
 
     if (newState.data?.state !== LoadingState.Done) {

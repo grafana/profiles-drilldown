@@ -327,7 +327,7 @@ export class SceneByVariableRepeaterGrid extends SceneObjectBase<SceneByVariable
     vizPanel: SceneLabelValuesTimeseries | SceneLabelValuesBarGauge | SceneLabelValuesHistogram | SceneLabelValuesTable
   ) {
     const sub = vizPanel.subscribeToEvent(EventTimeseriesDataReceived, (event) => {
-      if (event.payload.series?.length) {
+      if (event.payload.streaming || event.payload.series?.length) {
         return;
       }
 

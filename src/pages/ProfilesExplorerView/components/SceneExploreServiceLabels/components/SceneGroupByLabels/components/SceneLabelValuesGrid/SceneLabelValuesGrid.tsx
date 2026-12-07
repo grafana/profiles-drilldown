@@ -137,7 +137,18 @@ export class SceneLabelValuesGrid extends SceneObjectBase<SceneLabelValuesGridSt
     this.dataSub?.unsubscribe();
 
     this.dataSub = this.state.$data.subscribeToState((newState) => {
-      if (newState.data?.state === LoadingState.Loading) {
+      const state = newState.data?.state;
+      if (state === LoadingState.Loading) {
+        return;
+      }
+
+      // Render progressively as series stream in; keep listening until Done/Error
+      // in case ranking_changed promotes additional label values in later windows.
+      if (state === LoadingState.Streaming) {
+        if (newState.data?.series?.length) {
+          this.renderGridItems(forceRender);
+          this.setState({ isLoading: false });
+        }
         return;
       }
 
@@ -367,7 +378,7 @@ export class SceneLabelValuesGrid extends SceneObjectBase<SceneLabelValuesGridSt
     });
 
     const sub = vizPanel.subscribeToEvent(EventTimeseriesDataReceived, (event) => {
-      if (!this.state.hideNoData || event.payload.series?.length) {
+      if (!this.state.hideNoData || event.payload.streaming || event.payload.series?.length) {
         return;
       }
 
