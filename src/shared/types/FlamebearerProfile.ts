@@ -17,6 +17,7 @@ export type FlamebearerProfile = {
     query?: string;
     sampleRate: number;
     spyName:
+      | ''
       | 'dotnetspy'
       | 'ebpfspy'
       | 'gospy'
@@ -41,6 +42,9 @@ export type FlamebearerProfile = {
       | 'exceptions'
       | 'nanoseconds';
   };
+  timeline?: { startTime: number; durationDelta: number; samples: number[]; watermarks: null } | null;
+  groups?: null;
+  heatmap?: null;
   leftTicks?: number;
   rightTicks?: number;
 };
