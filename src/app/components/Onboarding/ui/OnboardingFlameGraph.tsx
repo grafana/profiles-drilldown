@@ -1,9 +1,19 @@
 import { css } from '@emotion/css';
-import { getDefaultTimeRange, GrafanaTheme2, SelectableValue, TimeRange, TimeZone } from '@grafana/data';
+import {
+  getDefaultTimeRange,
+  GrafanaTheme2,
+  LoadingState,
+  PanelData,
+  SelectableValue,
+  TimeRange,
+  TimeZone,
+} from '@grafana/data';
 import { t } from '@grafana/i18n';
+import { PanelRenderer } from '@grafana/runtime';
 import { Alert, InlineField, Select, Spinner, TimeRangePicker, useStyles2 } from '@grafana/ui';
 import { FlameGraph } from '@shared/components/FlameGraph/FlameGraph';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useMeasure } from 'react-use';
 
 import { useOnboardingProfile } from '../domain/useOnboardingProfile';
 
@@ -35,10 +45,15 @@ const getStyles = (theme: GrafanaTheme2) => ({
     gap: ${theme.spacing(1)};
     flex-wrap: wrap;
   `,
+  timeline: css`
+    height: 180px;
+  `,
   flamegraph: css`
     min-height: 400px;
   `,
 });
+
+const TIMELINE_HEIGHT = 180;
 
 export function OnboardingFlameGraph() {
   const styles = useStyles2(getStyles);
@@ -46,7 +61,13 @@ export function OnboardingFlameGraph() {
   const [timeZone, setTimeZone] = useState<TimeZone>('browser');
   const [serviceName, setServiceName] = useState(SERVICE_OPTIONS[0].value);
   const [profileType, setProfileType] = useState(PROFILE_TYPE_OPTIONS[0].value);
-  const { profile, isLoading, error } = useOnboardingProfile(profileType!, timeRange);
+  const { profile, timeline, isLoading, error } = useOnboardingProfile(profileType!, timeRange);
+  const [timelineRef, { width: timelineWidth }] = useMeasure<HTMLDivElement>();
+
+  const timelineData = useMemo<PanelData | undefined>(
+    () => (timeline ? { state: LoadingState.Done, series: [timeline], timeRange } : undefined),
+    [timeline, timeRange]
+  );
 
   return (
     <div className={styles.container}>
@@ -88,6 +109,19 @@ export function OnboardingFlameGraph() {
       )}
 
       {isLoading && <Spinner />}
+
+      <div className={styles.timeline} ref={timelineRef}>
+        {timelineData && timelineWidth > 0 && (
+          <PanelRenderer
+            pluginId="timeseries"
+            title=""
+            data={timelineData}
+            width={timelineWidth}
+            height={TIMELINE_HEIGHT}
+            timeZone={timeZone}
+          />
+        )}
+      </div>
 
       {profile && (
         <div className={styles.flamegraph}>
