@@ -5,6 +5,7 @@ import { PluginPage } from '@grafana/runtime';
 import { useStyles2 } from '@grafana/ui';
 import React from 'react';
 
+import { OnboardingFlameGraph } from './OnboardingFlameGraph';
 import { OnboardingModal } from './OnboardingModal';
 
 /** This was extracted from the former `styles.module.scss` */
@@ -27,6 +28,7 @@ export function OnboardingPage() {
     // Using `Custom` ensures that it takes up the whole page (and doesn't conflict with the other `PluginPage`)
     <PluginPage pageNav={pageNav} layout={PageLayoutType.Custom}>
       <div className={styles.onboardingPage}>
+        <OnboardingFlameGraph />
         <OnboardingModal />
       </div>
     </PluginPage>
