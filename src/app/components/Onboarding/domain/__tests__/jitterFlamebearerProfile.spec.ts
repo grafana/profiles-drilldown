@@ -58,6 +58,38 @@ describe('jitterFlamebearerProfile()', () => {
     assertTreeInvariants(result);
   });
 
+  it('biases work-frame leaves by size while leaving non-work leaves at the base scale', () => {
+    // root -> work(self 0) -> [bigLeaf(self 80), smallLeaf(self 20)], other(self 100 leaf, non-work)
+    const names = ['total', 'work', 'bigLeaf', 'smallLeaf', 'other'];
+    const biasedLevels: number[][] = [
+      [0, 200, 0, 0],
+      [0, 100, 0, 1, 0, 100, 100, 4],
+      [0, 80, 80, 2, 0, 20, 20, 3],
+    ];
+    const profile: FlamebearerProfile = {
+      version: 1,
+      flamebearer: { numTicks: 0, maxSelf: 0, names, levels: biasedLevels },
+      metadata: { format: 'single', units: 'samples', sampleRate: 100, spyName: 'gospy' },
+    };
+
+    const result = jitterFlamebearerProfile(profile, {
+      scale: 1,
+      jitter: 0,
+      workFrames: new Set(['work']),
+      workBias: 1,
+      random: () => 0.5, // => distributed factor 1, jitter factor 1
+    });
+
+    const level2 = result.flamebearer.levels[2];
+    // bigLeaf: maxWorkLeafSelf=80 => sizeWeight 1 => boost 2 => 80*2 = 160
+    expect(level2[2]).toBe(160);
+    // smallLeaf: sizeWeight 20/80=0.25 => boost 1.25 => 20*1.25 = 25
+    expect(level2[6]).toBe(25);
+    // non-work leaf unchanged at base scale
+    expect(result.flamebearer.levels[1][6]).toBe(100);
+    assertTreeInvariants(result);
+  });
+
   it('returns the profile untouched when there are no levels', () => {
     const empty = makeProfile([]);
     expect(jitterFlamebearerProfile(empty, { scale: 2, jitter: 0.5 })).toBe(empty);

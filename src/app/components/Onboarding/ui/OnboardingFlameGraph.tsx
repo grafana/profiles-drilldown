@@ -17,9 +17,7 @@ import { useMeasure } from 'react-use';
 
 import { useOnboardingProfile } from '../domain/useOnboardingProfile';
 
-const SERVICE_OPTIONS: Array<SelectableValue<string>> = [
-  { label: 'accountingservice', value: 'accountingservice' },
-];
+const SERVICE_OPTIONS: Array<SelectableValue<string>> = [{ label: 'checkoutservice', value: 'checkoutservice' }];
 
 const PROFILE_TYPE_OPTIONS: Array<SelectableValue<string>> = [
   { label: 'CPU', value: 'cpu' },
