@@ -1,25 +1,50 @@
-import { type GrafanaConfig, locationUtil } from '@grafana/data';
 import { mockGrafanaFetch } from '@shared/infrastructure/http/testing/mockGrafanaFetch';
 
-import { DataSourceProxyClient } from '../DataSourceProxyClient';
+import {
+  DataSourceProxyClient,
+  parseProxyRoute,
+  removeLeadingSlash,
+  splitPathAndQuery,
+} from '../DataSourceProxyClient';
 
-const locationDependencies = {
-  config: { appSubUrl: '' } as GrafanaConfig,
-  getTimeRangeForUrl: jest.fn(),
-  getVariablesUrlParams: jest.fn(),
-};
+describe('splitPathAndQuery', () => {
+  it('should split at the first question mark and exclude the fragment', () => {
+    expect(splitPathAndQuery('/render?query=a?b#section')).toStrictEqual({ pathname: '/render', search: '?query=a?b' });
+  });
+
+  it('should return an empty search when the path has no query', () => {
+    expect(splitPathAndQuery('/render')).toStrictEqual({ pathname: '/render', search: '' });
+  });
+});
+
+describe('removeLeadingSlash', () => {
+  it('should remove exactly one leading slash', () => {
+    expect(removeLeadingSlash('//pyroscope/render')).toBe('/pyroscope/render');
+  });
+
+  it('should leave a relative path unchanged', () => {
+    expect(removeLeadingSlash('pyroscope/render')).toBe('pyroscope/render');
+  });
+});
+
+describe('parseProxyRoute', () => {
+  it('should decode query values without decoding the path', () => {
+    expect(parseProxyRoute('/profiles%20api?query=a..b%25%23')).toStrictEqual({
+      routePath: 'profiles%20api',
+      params: { query: 'a..b%#' },
+    });
+  });
+
+  it('should omit params for a bare question mark', () => {
+    expect(parseProxyRoute('/render?')).toStrictEqual({ routePath: 'render' });
+  });
+
+  it('should retain a query key with an empty value', () => {
+    expect(parseProxyRoute('/render?query=')).toStrictEqual({ routePath: 'render', params: { query: '' } });
+  });
+});
 
 describe('DataSourceProxyClient', () => {
-  beforeEach(() => {
-    locationUtil.initialize(locationDependencies);
-  });
-
-  it('should proxy requests through the given datasource', () => {
-    const client = new DataSourceProxyClient({ dataSourceUid: 'pyroscope-abc' });
-
-    expect(client.baseUrl).toBe('/api/datasources/proxy/uid/pyroscope-abc');
-  });
-
   it('should send only the JSON content type by default', () => {
     const client = new DataSourceProxyClient({ dataSourceUid: 'pyroscope-abc' });
 
@@ -28,35 +53,22 @@ describe('DataSourceProxyClient', () => {
     });
   });
 
-  it('should forward caller headers', async () => {
+  it('should separate the render path from decoded query values', async () => {
     const fetch = mockGrafanaFetch();
     const client = new DataSourceProxyClient({ dataSourceUid: 'pyroscope-abc' });
+    const query = new URLSearchParams({ format: 'dot', query: 'cpu{pod=~"a..b%"}' });
 
-    await client.fetch('/pyroscope/render', { headers: { accept: 'text/plain' } });
+    await client.fetch(`/pyroscope/render?${query}`, { headers: { accept: 'text/plain' } });
 
-    expect(fetch).toHaveBeenCalledWith(
-      '/api/datasources/proxy/uid/pyroscope-abc/pyroscope/render',
-      expect.objectContaining({
+    expect(fetch).toHaveBeenCalledWith({
+      pluginId: 'grafana-pyroscope-datasource',
+      uid: 'pyroscope-abc',
+      routePath: 'pyroscope/render',
+      params: { format: 'dot', query: 'cpu{pod=~"a..b%"}' },
+      options: expect.objectContaining({
         headers: { 'content-type': 'application/json', accept: 'text/plain' },
         signal: expect.any(AbortSignal),
-      })
-    );
-  });
-
-  it('should keep subpaths in base URLs but omit them from BackendSrv requests', async () => {
-    locationUtil.initialize({
-      ...locationDependencies,
-      config: { ...locationDependencies.config, appSubUrl: '/grafana' },
+      }),
     });
-    const fetch = mockGrafanaFetch();
-    const client = new DataSourceProxyClient({ dataSourceUid: 'pyroscope-abc' });
-
-    await client.fetch('/pyroscope/render?format=dot');
-
-    expect(client.baseUrl).toBe('/grafana/api/datasources/proxy/uid/pyroscope-abc');
-    expect(fetch).toHaveBeenCalledWith(
-      '/api/datasources/proxy/uid/pyroscope-abc/pyroscope/render?format=dot',
-      expect.any(Object)
-    );
   });
 });
