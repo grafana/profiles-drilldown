@@ -1,7 +1,7 @@
 import { expect, test } from '../../fixtures';
 
 test.describe('Onboarding', () => {
-  test('displays an onboarding modal that can be closed', async ({ page }) => {
+  test('redirects to a dedicated onboarding page that cannot be dismissed', async ({ page }) => {
     await page.route('*/**/querier.v1.QuerierService/GetProfileStats', async (route) => {
       const json = {
         dataIngested: false,
@@ -14,6 +14,8 @@ test.describe('Onboarding', () => {
 
     await page.goto('/a/grafana-pyroscope-app');
 
+    await expect(page).toHaveURL(/\/a\/grafana-pyroscope-app\/onboarding/);
+
     const onboardingModal = page.getByTestId('onboarding-modal');
 
     await expect(onboardingModal).toBeVisible();
@@ -21,8 +23,6 @@ test.describe('Onboarding', () => {
     await expect(onboardingModal.getByTestId('what-you-can-do')).toHaveScreenshot();
     await expect(onboardingModal.getByTestId('how-to-get-started')).toHaveScreenshot();
 
-    await page.getByTestId('close-onboarding-modal').click();
-
-    await expect(onboardingModal).not.toBeVisible();
+    await expect(page.getByTestId('close-onboarding-modal')).toHaveCount(0);
   });
 });
