@@ -7,11 +7,10 @@ import 'compression-streams-polyfill';
 import saveAs from 'file-saver';
 
 import { ExportDataProps } from '../ExportData';
-import { flamegraphDotComApiClient } from '../infrastructure/flamegraphDotComApiClient';
 import { getExportFilename } from './getExportFilename';
 
 /* Note: no pprof export, as the underlying API only accepts a single query (see PprofApiClient) */
-export function useExportMenu({ profile, enableFlameGraphDotComExport }: ExportDataProps) {
+export function useExportMenu({ profile }: ExportDataProps) {
   const downloadPng = () => {
     reportInteraction('g_pyroscope_app_export_profile', { format: 'png' });
 
@@ -54,40 +53,16 @@ export function useExportMenu({ profile, enableFlameGraphDotComExport }: ExportD
     }
   };
 
-  const uploadToFlamegraphDotCom = async () => {
-    reportInteraction('g_pyroscope_app_export_profile', { format: 'flamegraph.com' });
-
-    const customExportName = getExportFilename(profile.metadata.appName);
-
-    let response;
-
-    try {
-      response = await flamegraphDotComApiClient.upload(customExportName, profile);
-    } catch (error) {
-      displayError(error as Error, ['Failed to export to flamegraph.com!', (error as Error).message]);
-      return;
-    }
-
-    const dlLink = document.createElement('a');
-    dlLink.target = '_blank';
-    dlLink.href = response.url;
-    document.body.appendChild(dlLink);
-    dlLink.click();
-    document.body.removeChild(dlLink);
-  };
-
   // png export captures the flame graph <canvas>, which is not rendered in the "Top table" view
   const isPngExportDisabled = !useIsFlameGraphCanvasPresent();
 
   return {
     data: {
-      shouldDisplayFlamegraphDotCom: Boolean(enableFlameGraphDotComExport),
       isPngExportDisabled,
     },
     actions: {
       downloadPng,
       downloadJson,
-      uploadToFlamegraphDotCom,
     },
   };
 }

@@ -1,7 +1,6 @@
 export type PluginSettings = {
   collapsedFlamegraphs: boolean;
   maxNodes: number;
-  enableFlameGraphDotComExport: boolean;
   enableFunctionDetails: boolean;
   enableMetricsFromProfiles?: boolean;
 };
@@ -9,7 +8,6 @@ export type PluginSettings = {
 export const DEFAULT_SETTINGS: PluginSettings = Object.freeze({
   collapsedFlamegraphs: false,
   maxNodes: 16384,
-  enableFlameGraphDotComExport: true,
   enableFunctionDetails: true,
   enableMetricsFromProfiles: false,
 });

@@ -57,10 +57,6 @@ export class SettingsPage extends PyroscopePage {
     return this.getFlamegraphSettings().getByRole('spinbutton');
   }
 
-  getExportSettings() {
-    return this.page.getByTestId('export-settings');
-  }
-
   getMetricsFromProfilesCheckbox() {
     return this.page.getByTestId('metrics-from-profiles').getByRole('switch', {
       name: 'Enable metrics from profiles',
@@ -77,10 +73,6 @@ export class SettingsPage extends PyroscopePage {
         .locator('label[aria-label="Enable metrics from profiles"]')
         .click();
     }
-  }
-
-  getEnableFlamegraphDotComCheckbox() {
-    return this.getExportSettings().getByLabel('Toggle export to flamegraph.com');
   }
 
   getSaveSettingsButton() {

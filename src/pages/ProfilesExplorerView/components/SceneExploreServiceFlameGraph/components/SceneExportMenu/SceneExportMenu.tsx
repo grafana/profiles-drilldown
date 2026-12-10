@@ -9,7 +9,6 @@ import { useMaxNodesFromUrl } from '@shared/domain/url-params/useMaxNodesFromUrl
 import { useIsFlameGraphCanvasPresent } from '@shared/domain/useIsFlameGraphCanvasPresent';
 import { useDataSourceUid } from '@shared/infrastructure/datasource/DataSourceUidContext';
 import { DEFAULT_SETTINGS } from '@shared/infrastructure/settings/PluginSettings';
-import { useFetchPluginSettings } from '@shared/infrastructure/settings/useFetchPluginSettings';
 import { DomainHookReturnValue } from '@shared/types/DomainHookReturnValue';
 import { FlamebearerProfile } from '@shared/types/FlamebearerProfile';
 import 'compression-streams-polyfill';
@@ -22,7 +21,6 @@ import { getExportFilename } from '../../../../domain/getExportFilename';
 import { ProfileApiClient } from '../../../../infrastructure/profiles/ProfileApiClient';
 import { DataSourceProxyClientBuilder } from '../../../../infrastructure/series/http/DataSourceProxyClientBuilder';
 import { PprofApiClient } from '../../infrastructure/PprofApiClient';
-import { flamegraphDotComApiClient } from './infrastructure/flamegraphDotComApiClient';
 
 interface SceneExportMenuState extends SceneObjectState {}
 
@@ -98,7 +96,6 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
     const dataSourceUid = useDataSourceUid();
 
     const [maxNodes] = useMaxNodesFromUrl();
-    const { settings } = useFetchPluginSettings();
 
     const downloadPng = () => {
       reportInteraction('g_pyroscope_app_export_profile', { format: 'png' });
@@ -174,42 +171,11 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
       });
     };
 
-    const uploadToFlamegraphDotCom = async () => {
-      reportInteraction('g_pyroscope_app_export_profile', { format: 'flamegraph.com' });
-
-      const profile = await this.fetchFlamebearerProfile({ dataSourceUid, query, timeRange, maxNodes });
-      if (!profile) {
-        return;
-      }
-
-      try {
-        const response = await flamegraphDotComApiClient.upload(getExportFilename(query, timeRange), profile);
-
-        if (!response.url) {
-          throw new Error('Empty URL received.');
-        }
-
-        const dlLink = document.createElement('a');
-        dlLink.target = '_blank';
-        dlLink.href = response.url;
-        document.body.appendChild(dlLink);
-        dlLink.click();
-        document.body.removeChild(dlLink);
-      } catch (error) {
-        displayError(error as Error, [
-          t('export-menu.error-flamegraph-com', 'Failed to export to flamegraph.com!'),
-          (error as Error).message,
-        ]);
-        return;
-      }
-    };
-
     // png export captures the flame graph <canvas>, which is not rendered in the "Top table" view
     const isPngExportDisabled = !useIsFlameGraphCanvasPresent();
 
     return {
       data: {
-        shouldDisplayFlamegraphDotCom: Boolean(settings?.enableFlameGraphDotComExport),
         isPngExportDisabled,
       },
       actions: {
@@ -217,7 +183,6 @@ export class SceneExportMenu extends SceneObjectBase<SceneExportMenuState> {
         downloadJson,
         downloadPprof,
         copyGcxCommand,
-        uploadToFlamegraphDotCom,
       },
     };
   };
