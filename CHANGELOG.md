@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.2](https://github.com/grafana/profiles-drilldown/compare/v3.2.1...v3.2.2) (2026-12-10)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** bump plugin workflows to v13.0.1 ([#1287](https://github.com/grafana/profiles-drilldown/issues/1287)) ([e02801f](https://github.com/grafana/profiles-drilldown/commit/e02801fa9b0b244b8fa76d7acc30957d31c3c1b5))
+
+
+### 🧹 Chore
+
+* update packages ([#1277](https://github.com/grafana/profiles-drilldown/issues/1277)) ([1ded173](https://github.com/grafana/profiles-drilldown/commit/1ded17390d754e6be93e53ba23ece097c1158cc8))
+
 ## [3.2.1](https://github.com/grafana/profiles-drilldown/compare/v3.2.0...v3.2.1) (2026-12-07)
 
 
