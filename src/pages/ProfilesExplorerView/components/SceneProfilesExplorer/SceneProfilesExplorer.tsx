@@ -141,6 +141,17 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     ];
   }
 
+  static getExplorationTypeOptions(isEmbedded = false) {
+    const options = SceneProfilesExplorer.EXPLORATION_TYPE_OPTIONS;
+    if (!isEmbedded) {
+      return options;
+    }
+
+    return options.filter(
+      (option) => option.value !== ExplorationType.ALL_SERVICES && option.value !== ExplorationType.FAVORITES
+    );
+  }
+
   /** Must not read `EXPLORATION_TYPE_OPTIONS` here — that getter calls `t()` and runs while the class body initializes (before i18n in embedded lazy chunks). */
   static DEFAULT_EXPLORATION_TYPE = ExplorationType.ALL_SERVICES;
 
@@ -457,9 +468,15 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     item?: GridItemData;
     bodySceneOptions?: Record<string, any>;
   }) {
+    // Embedded Drilldown stays on the selected service: All services and Favorites are not offered there.
+    const explorationType =
+      this.state.isEmbedded && (type === ExplorationType.ALL_SERVICES || type === ExplorationType.FAVORITES)
+        ? ExplorationType.PROFILE_TYPES
+        : type;
+
     if (comesFromUserAction) {
       prepareHistoryEntry();
-      this.resetVariables(type);
+      this.resetVariables(explorationType);
 
       // Only reset diff time ranges if a panel from "All services" was
       // selected.
@@ -475,9 +492,9 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     }
 
     this.setState({
-      explorationType: type,
-      showSpanHeatmap: type === ExplorationType.FLAME_GRAPH ? this.state.showSpanHeatmap : false,
-      body: this.buildBodyScene(type, item, bodySceneOptions),
+      explorationType,
+      showSpanHeatmap: explorationType === ExplorationType.FLAME_GRAPH ? this.state.showSpanHeatmap : false,
+      body: this.buildBodyScene(explorationType, item, bodySceneOptions),
     });
   }
 
