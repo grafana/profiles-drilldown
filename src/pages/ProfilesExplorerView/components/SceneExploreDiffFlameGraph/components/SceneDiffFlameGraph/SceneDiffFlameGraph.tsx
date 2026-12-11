@@ -247,7 +247,6 @@ export class SceneDiffFlameGraph extends SceneObjectBase<SceneDiffFlameGraphStat
             <FlameGraph
               diff={true}
               profile={data.profile}
-              enableFlameGraphDotComExport={data.settings?.enableFlameGraphDotComExport}
               collapsedFlamegraphs={data.settings?.collapsedFlamegraphs}
               /** Grafana assistant does not support diff flame graphs yet, we will use LLM plugin if enabled */
               showAnalyzeWithAssistant={false}

@@ -11,7 +11,6 @@ type FlameGraphProps = {
   profile: FlamebearerProfile;
   diff?: boolean;
   vertical?: boolean;
-  enableFlameGraphDotComExport?: boolean;
   onCopyGcxCommands?: () => void | Promise<void>;
   collapsedFlamegraphs?: boolean;
   getExtraContextMenuButtons?: Props['getExtraContextMenuButtons'];
@@ -22,7 +21,6 @@ function FlameGraphComponent({
   profile,
   diff,
   vertical,
-  enableFlameGraphDotComExport,
   onCopyGcxCommands,
   collapsedFlamegraphs,
   getExtraContextMenuButtons,
@@ -46,13 +44,7 @@ function FlameGraphComponent({
     <GrafanaFlameGraph
       data={dataFrame as any}
       disableCollapsing={!collapsedFlamegraphs}
-      extraHeaderElements={
-        <ExportData
-          profile={profile}
-          enableFlameGraphDotComExport={enableFlameGraphDotComExport}
-          onCopyGcxCommands={onCopyGcxCommands}
-        />
-      }
+      extraHeaderElements={<ExportData profile={profile} onCopyGcxCommands={onCopyGcxCommands} />}
       vertical={vertical}
       getTheme={getTheme as any}
       getExtraContextMenuButtons={getExtraContextMenuButtons}

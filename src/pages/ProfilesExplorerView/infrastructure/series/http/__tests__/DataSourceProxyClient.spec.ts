@@ -32,10 +32,10 @@ describe('DataSourceProxyClient', () => {
     const fetch = mockGrafanaFetch();
     const client = new DataSourceProxyClient({ dataSourceUid: 'pyroscope-abc' });
 
-    await client.fetch('/pyroscope/render', { headers: { accept: 'text/plain' } });
+    await client.fetch('/querier.v1.QuerierService/Series', { headers: { accept: 'text/plain' } });
 
     expect(fetch).toHaveBeenCalledWith(
-      '/api/datasources/proxy/uid/pyroscope-abc/pyroscope/render',
+      '/api/datasources/proxy/uid/pyroscope-abc/querier.v1.QuerierService/Series',
       expect.objectContaining({
         headers: { 'content-type': 'application/json', accept: 'text/plain' },
         signal: expect.any(AbortSignal),
@@ -51,11 +51,11 @@ describe('DataSourceProxyClient', () => {
     const fetch = mockGrafanaFetch();
     const client = new DataSourceProxyClient({ dataSourceUid: 'pyroscope-abc' });
 
-    await client.fetch('/pyroscope/render?format=dot');
+    await client.fetch('/querier.v1.QuerierService/SelectMergeStacktraces');
 
     expect(client.baseUrl).toBe('/grafana/api/datasources/proxy/uid/pyroscope-abc');
     expect(fetch).toHaveBeenCalledWith(
-      '/api/datasources/proxy/uid/pyroscope-abc/pyroscope/render?format=dot',
+      '/api/datasources/proxy/uid/pyroscope-abc/querier.v1.QuerierService/SelectMergeStacktraces',
       expect.any(Object)
     );
   });
