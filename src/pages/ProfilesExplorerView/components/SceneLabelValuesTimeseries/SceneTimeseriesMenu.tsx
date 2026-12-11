@@ -22,6 +22,7 @@ import {
   getPanelData,
 } from '../../domain/actions/addToDashboard';
 import { FavAction } from '../../domain/actions/FavAction';
+import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { SelectAction } from '../../domain/actions/SelectAction';
 import { getExploreUrl } from '../../helpers/getExploreUrl';
 import { TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
@@ -156,7 +157,7 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
 
   private buildFavActionItems(): PanelMenuItem[] {
     const { favAction } = this.state;
-    if (!favAction) {
+    if (!favAction || isExplorationEmbedded(this)) {
       return [];
     }
 

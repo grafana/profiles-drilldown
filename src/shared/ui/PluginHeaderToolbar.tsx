@@ -80,7 +80,7 @@ export function PluginHeaderToolbar(props: PluginHeaderToolbarProps) {
       <div className={styles.appControls} data-testid="appControls">
         <div className={styles.appControlsLeft}>
           <ExplorationTypeSelector
-            options={SceneProfilesExplorer.EXPLORATION_TYPE_OPTIONS}
+            options={SceneProfilesExplorer.getExplorationTypeOptions(props.isEmbedded)}
             value={explorationType as string}
             onChange={actions.onChangeExplorationType}
           />

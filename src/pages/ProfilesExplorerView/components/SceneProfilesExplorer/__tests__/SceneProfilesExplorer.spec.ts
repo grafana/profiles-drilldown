@@ -1,5 +1,7 @@
-import { sceneGraph } from '@grafana/scenes';
+import { sceneGraph, SplitLayout } from '@grafana/scenes';
 
+import { SceneExploreAllServices } from '../../SceneExploreAllServices/SceneExploreAllServices';
+import { SceneExploreFavorites } from '../../SceneExploreFavorites/SceneExploreFavorites';
 import { SceneExploreServiceFlameGraph } from '../../SceneExploreServiceFlameGraph/SceneExploreServiceFlameGraph';
 import { ExplorationType, SceneProfilesExplorer } from '../SceneProfilesExplorer';
 
@@ -50,4 +52,39 @@ describe('SceneProfilesExplorer', () => {
     expect(setExplorationType).not.toHaveBeenCalled();
     expect(explorer.state.body).toBe(buildBodyScene);
   });
+
+  it('keeps the Favorites exploration type in standalone Drilldown', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
+
+    expect(SceneProfilesExplorer.getExplorationTypeOptions().map((option) => option.value)).toContain(
+      ExplorationType.FAVORITES
+    );
+
+    explorer.updateFromUrl({ explorationType: ExplorationType.FAVORITES });
+
+    expect(explorer.state.explorationType).toBe(ExplorationType.FAVORITES);
+    expect(primaryScene(explorer)).toBeInstanceOf(SceneExploreFavorites);
+  });
+
+  it('hides Favorites when Drilldown is embedded', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid', isEmbedded: true });
+
+    expect(SceneProfilesExplorer.getExplorationTypeOptions(true).map((option) => option.value)).not.toContain(
+      ExplorationType.FAVORITES
+    );
+
+    explorer.updateFromUrl({ explorationType: ExplorationType.FAVORITES });
+
+    expect(explorer.state.explorationType).toBe(ExplorationType.ALL_SERVICES);
+    expect(primaryScene(explorer)).toBeInstanceOf(SceneExploreAllServices);
+  });
 });
+
+function primaryScene(explorer: SceneProfilesExplorer) {
+  const body = explorer.state.body;
+  if (!(body instanceof SplitLayout)) {
+    throw new Error('Expected a split layout body');
+  }
+
+  return body.state.primary;
+}

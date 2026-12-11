@@ -9,6 +9,7 @@ import React from 'react';
 import { GridItemData } from '../../components/SceneByVariableRepeaterGrid/types/GridItemData';
 import { Favorite, FavoritesDataSource } from '../../infrastructure/favorites/FavoritesDataSource';
 import { interpolateQueryRunnerVariables } from '../../infrastructure/helpers/interpolateQueryRunnerVariables';
+import { isExplorationEmbedded } from '../isExplorationEmbedded';
 
 interface FavActionState extends SceneObjectState {
   item: GridItemData;
@@ -92,6 +93,10 @@ export class FavAction extends SceneObjectBase<FavActionState> {
   public static Component = ({ model }: SceneComponentProps<FavAction>) => {
     const styles = useStyles2(getStyles);
     const { isFav } = model.useState();
+
+    if (isExplorationEmbedded(model)) {
+      return null;
+    }
 
     return (
       <IconButton
