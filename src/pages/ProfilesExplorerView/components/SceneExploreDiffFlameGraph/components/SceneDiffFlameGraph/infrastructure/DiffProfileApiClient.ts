@@ -1,9 +1,8 @@
-import { TimeRange } from '@grafana/data';
-import { FlamebearerProfile } from '@shared/types/FlamebearerProfile';
+import type { TimeRange } from '@grafana/data';
+import { diff } from '@shared/pyroscope-api/querier/v1/querier-QuerierService_connectquery';
 
-import { DataSourceProxyClient } from '../../../../../infrastructure/series/http/DataSourceProxyClient';
-
-type DiffProfileResponse = FlamebearerProfile;
+import { toFlamebearer } from '../../../../../infrastructure/profiles/flamebearer';
+import { profileRequest, QuerierClient } from '../../../../../infrastructure/profiles/QuerierClient';
 
 type GetParams = {
   leftQuery: string;
@@ -13,29 +12,11 @@ type GetParams = {
   maxNodes: number | null;
 };
 
-export class DiffProfileApiClient extends DataSourceProxyClient {
-  constructor(options: { dataSourceUid: string }) {
-    super(options);
-  }
-
-  async get(params: GetParams): Promise<DiffProfileResponse> {
-    const searchParams = new URLSearchParams({
-      leftQuery: params.leftQuery,
-      leftFrom: String(params.leftTimeRange.from.unix() * 1000),
-      leftUntil: String(params.leftTimeRange.to.unix() * 1000),
-      rightQuery: params.rightQuery,
-      rightFrom: String(params.rightTimeRange.from.unix() * 1000),
-      rightUntil: String(params.rightTimeRange.to.unix() * 1000),
-    });
-
-    if (params.maxNodes) {
-      searchParams.set('max-nodes', String(params.maxNodes));
-    }
-
-    const response = await this.fetch(`/pyroscope/render-diff?${searchParams.toString()}`);
-
-    const json = await response.json();
-
-    return json;
+export class DiffProfileApiClient extends QuerierClient {
+  async get(params: GetParams) {
+    const left = profileRequest(params.leftQuery, params.leftTimeRange, params.maxNodes);
+    const right = profileRequest(params.rightQuery, params.rightTimeRange, params.maxNodes);
+    const { flamegraph } = await this.unary(diff, { left, right });
+    return toFlamebearer(flamegraph, left.profileTypeID, 'double');
   }
 }

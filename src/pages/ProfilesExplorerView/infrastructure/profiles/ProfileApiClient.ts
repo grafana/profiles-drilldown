@@ -1,9 +1,9 @@
-import { TimeRange } from '@grafana/data';
-import { FlamebearerProfile } from '@shared/types/FlamebearerProfile';
+import type { TimeRange } from '@grafana/data';
+import { selectMergeStacktraces } from '@shared/pyroscope-api/querier/v1/querier-QuerierService_connectquery';
+import { ProfileFormat } from '@shared/pyroscope-api/querier/v1/querier_pb';
 
-import { DataSourceProxyClient } from '../series/http/DataSourceProxyClient';
-
-type DiffProfileResponse = string | FlamebearerProfile;
+import { toFlamebearer } from './flamebearer';
+import { profileRequest, QuerierClient } from './QuerierClient';
 
 type GetParams = {
   query: string;
@@ -12,34 +12,15 @@ type GetParams = {
   maxNodes: number;
 };
 
-export class ProfileApiClient extends DataSourceProxyClient {
-  constructor(options: { dataSourceUid: string }) {
-    super(options);
-  }
-
-  async get(params: GetParams): Promise<DiffProfileResponse> {
-    const searchParams = new URLSearchParams({
-      query: params.query,
-      from: String(params.timeRange.from.unix() * 1000),
-      until: String(params.timeRange.to.unix() * 1000),
-      format: params.format,
-    });
-
-    if (params.maxNodes) {
-      searchParams.set('max-nodes', String(params.maxNodes));
+export class ProfileApiClient extends QuerierClient {
+  async get(params: GetParams) {
+    const request = profileRequest(params.query, params.timeRange, params.maxNodes);
+    if (params.format === 'dot') {
+      const { dot } = await this.unary(selectMergeStacktraces, { ...request, format: ProfileFormat.DOT });
+      return dot;
     }
 
-    const response = await this.fetch(`/pyroscope/render?${searchParams.toString()}`);
-
-    switch (params.format) {
-      case 'dot':
-        return response.text();
-
-      case 'json':
-        return response.json();
-
-      default:
-        throw new TypeError(`Unknown format "${params.format}"!`);
-    }
+    const { flamegraph } = await this.unary(selectMergeStacktraces, request);
+    return toFlamebearer(flamegraph, request.profileTypeID);
   }
 }
