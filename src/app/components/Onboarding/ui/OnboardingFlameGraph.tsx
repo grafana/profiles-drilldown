@@ -1,103 +1,60 @@
 import { css } from '@emotion/css';
-import {
-  getDefaultTimeRange,
-  GrafanaTheme2,
-  LoadingState,
-  PanelData,
-  SelectableValue,
-  TimeRange,
-  TimeZone,
-} from '@grafana/data';
+import { GrafanaTheme2, SelectableValue } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { PanelRenderer } from '@grafana/runtime';
-import { Alert, InlineField, Select, Spinner, TimeRangePicker, useStyles2 } from '@grafana/ui';
+import { Alert, Field, Icon, Input, Select, Spinner, useStyles2 } from '@grafana/ui';
 import { FlameGraph } from '@shared/components/FlameGraph/FlameGraph';
-import React, { useMemo, useState } from 'react';
-import { useMeasure } from 'react-use';
+import React, { useState } from 'react';
 
 import { useOnboardingProfile } from '../domain/useOnboardingProfile';
 
-const SERVICE_OPTIONS: Array<SelectableValue<string>> = [{ label: 'checkoutservice', value: 'checkoutservice' }];
+const DATA_SOURCE_NAME = 'grafanacloud-[stack]-profiles';
+
+const SERVICE_OPTIONS: Array<SelectableValue<string>> = [{ label: 'checkout-service', value: 'checkout-service' }];
 
 const PROFILE_TYPE_OPTIONS: Array<SelectableValue<string>> = [
-  { label: 'CPU', value: 'cpu' },
-  { label: 'Memory (inuse_space)', value: 'inuse_space' },
+  { label: 'process_cpu/cpu', value: 'cpu' },
+  { label: 'memory/inuse_space', value: 'inuse_space' },
 ];
-
-const getStyles = (theme: GrafanaTheme2) => ({
-  container: css`
-    display: flex;
-    flex-direction: column;
-    gap: ${theme.spacing(1)};
-    margin-bottom: ${theme.spacing(3)};
-  `,
-  toolbar: css`
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: ${theme.spacing(1)};
-    flex-wrap: wrap;
-  `,
-  selectors: css`
-    display: flex;
-    gap: ${theme.spacing(1)};
-    flex-wrap: wrap;
-  `,
-  timeline: css`
-    height: 180px;
-  `,
-  flamegraph: css`
-    min-height: 400px;
-  `,
-});
-
-const TIMELINE_HEIGHT = 180;
 
 export function OnboardingFlameGraph() {
   const styles = useStyles2(getStyles);
-  const [timeRange, setTimeRange] = useState<TimeRange>(() => getDefaultTimeRange());
-  const [timeZone, setTimeZone] = useState<TimeZone>('browser');
   const [serviceName, setServiceName] = useState(SERVICE_OPTIONS[0].value);
   const [profileType, setProfileType] = useState(PROFILE_TYPE_OPTIONS[0].value);
-  const { profile, timeline, isLoading, error } = useOnboardingProfile(profileType!, timeRange);
-  const [timelineRef, { width: timelineWidth }] = useMeasure<HTMLDivElement>();
+  const { profile, isLoading, error } = useOnboardingProfile(profileType!);
 
-  const timelineData = useMemo<PanelData | undefined>(
-    () => (timeline ? { state: LoadingState.Done, series: [timeline], timeRange } : undefined),
-    [timeline, timeRange]
-  );
+  const profileTypeLabel = PROFILE_TYPE_OPTIONS.find((option) => option.value === profileType)?.label;
 
   return (
     <div className={styles.container}>
-      <div className={styles.toolbar}>
-        <div className={styles.selectors}>
-          <InlineField label={t('onboarding.flamegraph.service', 'Service')}>
-            <Select
-              width={28}
-              options={SERVICE_OPTIONS}
-              value={serviceName}
-              onChange={(option) => setServiceName(option.value)}
-            />
-          </InlineField>
-          <InlineField label={t('onboarding.flamegraph.profile-type', 'Profile type')}>
-            <Select
-              width={28}
-              options={PROFILE_TYPE_OPTIONS}
-              value={profileType}
-              onChange={(option) => setProfileType(option.value)}
-            />
-          </InlineField>
-        </div>
+      <div className={styles.selectors}>
+        <Field label={t('onboarding.flamegraph.data-source', 'Data source')} className={styles.field}>
+          <Input value={DATA_SOURCE_NAME} readOnly suffix={<Icon name="search" />} />
+        </Field>
+        <Field label={t('onboarding.flamegraph.service', 'Service')} className={styles.field}>
+          <Select options={SERVICE_OPTIONS} value={serviceName} onChange={(option) => setServiceName(option.value)} />
+        </Field>
+        <Field label={t('onboarding.flamegraph.profile-type', 'Profile type')} className={styles.field}>
+          <Select
+            options={PROFILE_TYPE_OPTIONS}
+            value={profileType}
+            onChange={(option) => setProfileType(option.value)}
+          />
+        </Field>
+        <Field label={t('onboarding.flamegraph.filters', 'Filters')} className={styles.field}>
+          <Select
+            placeholder={t('onboarding.flamegraph.filters-placeholder', 'Filter by label values...')}
+            options={[]}
+            onChange={() => {}}
+          />
+        </Field>
+      </div>
 
-        <TimeRangePicker
-          value={timeRange}
-          onChange={setTimeRange}
-          onMoveBackward={() => {}}
-          onMoveForward={() => {}}
-          onZoom={() => {}}
-          timeZone={timeZone}
-          onChangeTimeZone={setTimeZone}
-        />
+      <div className={styles.sampleLabel}>
+        <span>{serviceName}</span>
+        <span className={styles.separator}>·</span>
+        <span>{profileTypeLabel}</span>
+        <span className={styles.separator}>·</span>
+        <span className={styles.sampleTag}>{t('onboarding.flamegraph.sample', 'Sample')}</span>
       </div>
 
       {error && (
@@ -108,19 +65,6 @@ export function OnboardingFlameGraph() {
 
       {isLoading && <Spinner />}
 
-      <div className={styles.timeline} ref={timelineRef}>
-        {timelineData && timelineWidth > 0 && (
-          <PanelRenderer
-            pluginId="timeseries"
-            title=""
-            data={timelineData}
-            width={timelineWidth}
-            height={TIMELINE_HEIGHT}
-            timeZone={timeZone}
-          />
-        )}
-      </div>
-
       {profile && (
         <div className={styles.flamegraph}>
           <FlameGraph profile={profile} />
@@ -129,3 +73,36 @@ export function OnboardingFlameGraph() {
     </div>
   );
 }
+
+const getStyles = (theme: GrafanaTheme2) => ({
+  container: css`
+    display: flex;
+    flex-direction: column;
+    gap: ${theme.spacing(1)};
+  `,
+  selectors: css`
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: ${theme.spacing(2)};
+  `,
+  field: css`
+    margin-bottom: 0;
+  `,
+  sampleLabel: css`
+    display: flex;
+    gap: ${theme.spacing(0.75)};
+    align-items: center;
+    color: ${theme.colors.text.secondary};
+    font-size: ${theme.typography.bodySmall.fontSize};
+  `,
+  separator: css`
+    color: ${theme.colors.text.disabled};
+  `,
+  sampleTag: css`
+    color: ${theme.colors.warning.text};
+    font-weight: ${theme.typography.fontWeightBold};
+  `,
+  flamegraph: css`
+    min-height: 400px;
+  `,
+});
