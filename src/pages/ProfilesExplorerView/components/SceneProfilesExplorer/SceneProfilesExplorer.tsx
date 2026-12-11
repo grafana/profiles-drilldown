@@ -147,7 +147,9 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
       return options;
     }
 
-    return options.filter((option) => option.value !== ExplorationType.FAVORITES);
+    return options.filter(
+      (option) => option.value !== ExplorationType.ALL_SERVICES && option.value !== ExplorationType.FAVORITES
+    );
   }
 
   /** Must not read `EXPLORATION_TYPE_OPTIONS` here — that getter calls `t()` and runs while the class body initializes (before i18n in embedded lazy chunks). */
@@ -466,9 +468,10 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     item?: GridItemData;
     bodySceneOptions?: Record<string, any>;
   }) {
+    // Embedded Drilldown stays on the selected service: All services and Favorites are not offered there.
     const explorationType =
-      this.state.isEmbedded && type === ExplorationType.FAVORITES
-        ? SceneProfilesExplorer.DEFAULT_EXPLORATION_TYPE
+      this.state.isEmbedded && (type === ExplorationType.ALL_SERVICES || type === ExplorationType.FAVORITES)
+        ? ExplorationType.PROFILE_TYPES
         : type;
 
     if (comesFromUserAction) {
