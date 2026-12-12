@@ -106,6 +106,11 @@
     },
     "title": "Crear regla de registro"
   },
+  "datasource-context": {
+    "error-title": "No se puede seleccionar la fuente de datos",
+    "loading": "Seleccionando fuente de datos...",
+    "missing-uid": "No se ha seleccionado ningún UID de fuente de datos."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "Intervalo del gráfico de llama de {{title}}",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "Hace 1 h frente a ahora",
       "1h-ago-vs-now-description": "Intervalo de 30 min",
       "24h-ago-vs-now": "Hace 24 h frente a ahora",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "Intervalo de 1 h",
       "6h-ago-vs-now": "Hace 6 h frente a ahora",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "Intervalo de 1 h",
       "label": "Preajustes de comparación",
       "placeholder": "Elegir un valor preestablecido"
     },
@@ -613,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "No hay búsquedas guardadas para mostrar.",
-      "no-searches-tooltip": "No hay búsquedas guardadas para cargar.",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Eliminar",
-      "saved-query-tooltip": "Cargar una consulta guardada",
+      "saved-query-tooltip": "",
       "select": "Seleccionar",
       "select-pyroscope-query": "Selecciona una consulta de Pyroscope.",
-      "title": "Carga una búsqueda guardada anteriormente",
-      "tooltip": "Permite cargar una búsqueda guardada."
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Cancelar",
       "close": "Cerrar",
       "description-label": "Descripción",
-      "error-message": "Se ha producido un error inesperado al guardar esta búsqueda.",
-      "existing-search-warning": "Hay una búsqueda guardada anteriormente con la misma consulta: {{title}}",
-      "info-message": "Las búsquedas guardadas se almacenan localmente en tu navegador y solo estarán disponibles en este dispositivo.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Guardar",
-      "saved-queries-tooltip": "Guardar en Consultas guardadas",
-      "success-body": "Búsqueda guardada correctamente.",
-      "success-message": "Búsqueda guardada correctamente.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Completado con éxito",
-      "title": "Guardar búsqueda actual",
+      "title": "",
       "title-label": "Título",
-      "tooltip": "Permite guardar una búsqueda."
+      "tooltip": ""
     }
   },
   "series": {

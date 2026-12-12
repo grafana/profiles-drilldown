@@ -11,7 +11,7 @@ permissions: {}
 jobs:
   ci:
     name: CI / CD
-    uses: grafana/plugin-ci-workflows/.github/workflows/cd.yml@ci-cd-workflows/v10.1.0
+    uses: grafana/plugin-ci-workflows/.github/workflows/cd.yml@ci-cd-workflows/v13.0.1
     permissions:
       contents: write
       id-token: write
@@ -36,7 +36,7 @@ jobs:
       run-playwright-docker: true
       run-playwright-with-skip-grafana-nightly-image: true
       upload-playwright-artifacts: true
-      run-playwright-with-grafana-dependency: '>=13.1.0'
+      run-playwright-with-grafana-dependency: '>=13.2.0'
       playwright-config: e2e/config/playwright.config.ci.ts
       playwright-docker-compose-file: docker-compose.e2e.yaml
       playwright-report-path: e2e/test-reports/

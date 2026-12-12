@@ -106,6 +106,11 @@
     },
     "title": "Opnameregel aanmaken"
   },
+  "datasource-context": {
+    "error-title": "Kan gegevensbron niet selecteren",
+    "loading": "Gegevensbron selecteren...",
+    "missing-uid": "Er is geen gegevensbron-UID geselecteerd."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "{{title}} flame graph-bereik",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1u geleden vs. nu",
       "1h-ago-vs-now-description": "Venster van 30min",
       "24h-ago-vs-now": "24u geleden vs. nu",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "Venster van 1u",
       "6h-ago-vs-now": "6u geleden vs. nu",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "Venster van 1u",
       "label": "Vergelijkingsvoorinstellingen",
       "placeholder": "Kies een voorinstelling"
     },
@@ -613,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Geen opgeslagen zoekopdrachten om weer te geven.",
-      "no-searches-tooltip": "Geen opgeslagen zoekopdrachten om te laden",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Verwijderen",
-      "saved-query-tooltip": "Opgeslagen query laden",
+      "saved-query-tooltip": "",
       "select": "Selecteren",
       "select-pyroscope-query": "Selecteer een Pyroscope-query.",
-      "title": "Een eerder opgeslagen zoekopdracht laden",
-      "tooltip": "Opgeslagen zoekopdracht laden"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Annuleren",
       "close": "Sluiten",
       "description-label": "Beschrijving",
-      "error-message": "Er is een onverwachte fout opgetreden bij het opslaan van deze zoekopdracht.",
-      "existing-search-warning": "Er is al een eerder opgeslagen zoekopdracht met dezelfde zoekterm: {{title}}",
-      "info-message": "Opgeslagen zoekopdrachten worden lokaal in je browser opgeslagen en zijn alleen op dit apparaat beschikbaar.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Opslaan",
-      "saved-queries-tooltip": "Opslaan in Opgeslagen query's",
-      "success-body": "Zoekopdracht is opgeslagen.",
-      "success-message": "Zoekopdracht is opgeslagen.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Succes",
-      "title": "Huidige zoekopdracht opslaan",
+      "title": "",
       "title-label": "Titel",
-      "tooltip": "Zoekopdracht opslaan"
+      "tooltip": ""
     }
   },
   "series": {

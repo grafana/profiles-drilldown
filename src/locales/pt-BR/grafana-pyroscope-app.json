@@ -106,6 +106,11 @@
     },
     "title": "Criar regra de registro"
   },
+  "datasource-context": {
+    "error-title": "Não foi possível selecionar a fonte de dados",
+    "loading": "Selecionando fonte de dados…",
+    "missing-uid": "Nenhum UID de fonte de dados foi selecionado."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "Intervalo do gráfico de chama de {{title}}",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1 hora atrás em comparação com agora",
       "1h-ago-vs-now-description": "Período de 30 min",
       "24h-ago-vs-now": "24 horas atrás em comparação com agora",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "Período de 1h",
       "6h-ago-vs-now": "6 horas atrás em comparação com agora",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "Período de 1h",
       "label": "Predefinições de comparação",
       "placeholder": "Escolha uma predefinição"
     },
@@ -613,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Nenhuma busca salva para exibir.",
-      "no-searches-tooltip": "Nenhuma busca salva para carregar",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Remover",
-      "saved-query-tooltip": "Carregar consulta salva",
+      "saved-query-tooltip": "",
       "select": "Selecionar",
       "select-pyroscope-query": "Selecione uma consulta do Pyroscope.",
-      "title": "Carregar uma busca salva anteriormente",
-      "tooltip": "Carregar busca salva"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Cancelar",
       "close": "Fechar",
       "description-label": "Descrição",
-      "error-message": "Erro inesperado ao salvar esta busca.",
-      "existing-search-warning": "Há uma busca salva anteriormente com a mesma consulta: {{title}}",
-      "info-message": "As buscas salvas são armazenadas localmente no seu navegador e só estarão disponíveis neste dispositivo.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Salvar",
-      "saved-queries-tooltip": "Salvar em Consultas salvas",
-      "success-body": "Busca salva com sucesso.",
-      "success-message": "Busca salva com sucesso.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Sucesso",
-      "title": "Salvar busca atual",
+      "title": "",
       "title-label": "Título",
-      "tooltip": "Salvar busca"
+      "tooltip": ""
     }
   },
   "series": {

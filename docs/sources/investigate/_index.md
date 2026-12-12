@@ -34,7 +34,7 @@ When you use Profiles Drilldown, your investigations usually follow these steps.
 
    - Select **Profile types** to review profile metrics for a service.
    - Select **Labels** to view labels for a service and refine the scope of your investigation.
-   - Select **Flame graph** to view the flame graph for a service.
+   - Select **Flame graph** to view the flame graph for a service. Hover over a function to read its tooltip, or click the function and select **Sandwich view**. For details, refer to [Inspect a function](../choose-a-view/#inspect-a-function).
 
      <!-- Screenshot hidden until major UI refresh: ![Select an Exploration type to begin](/media/docs/explore-profiles/v1.17.0/profiles-drilldown-exploration-bar-v1.17.0.png) -->
 
@@ -43,7 +43,9 @@ When you use Profiles Drilldown, your investigations usually follow these steps.
    - Use filter selectors in the filter bar to add labels and operators.
    - In **Labels** view, use **Include** or **Exclude** on areas of interest.
 
-   If **Labels** view shows no data, select a different service, profile type, or group-by label.
+   In **Labels** view, those filters limit which labels and values appear. They also update the counts in **Group by labels**. For example, if you filter to a single cluster, **Group by labels** and the charts show only matching labels and values.
+
+   If **Labels** view shows no data, change your filters or select a different service, profile type, or group-by label.
 
    <!-- Screenshot hidden until major UI refresh: ![Add filters](/media/docs/explore-profiles/v1.17.0/profiles-drilldown-labels-include-exclude-v1.17.0.png) -->
 

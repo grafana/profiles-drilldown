@@ -106,6 +106,11 @@
     },
     "title": "Crea regola di registrazione"
   },
+  "datasource-context": {
+    "error-title": "Impossibile selezionare l'origine dati",
+    "loading": "Selezione dell'origine dati in corso...",
+    "missing-uid": "Non è stato selezionato alcun UID dell'origine dati."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "{{title}} intervallo del grafico di fiamma",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1 ora fa rispetto ad ora",
       "1h-ago-vs-now-description": "Finestra di 30 minuti",
       "24h-ago-vs-now": "24 ore fa rispetto ad ora",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "Finestra di 1 ora",
       "6h-ago-vs-now": "6 ore fa rispetto ad ora",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "Finestra di 1 ora",
       "label": "Preimpostazioni di confronto",
       "placeholder": "Scegli una preimpostazione"
     },
@@ -613,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Nessuna ricerca salvata da visualizzare.",
-      "no-searches-tooltip": "Nessuna ricerca salvata da caricare",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Rimuovi",
-      "saved-query-tooltip": "Carica query salvata",
+      "saved-query-tooltip": "",
       "select": "Seleziona",
       "select-pyroscope-query": "Seleziona una query Pyroscope.",
-      "title": "Carica una ricerca salvata in precedenza",
-      "tooltip": "Carica ricerca salvata"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Annulla",
       "close": "Chiudi",
       "description-label": "Descrizione",
-      "error-message": "Errore imprevisto durante il salvataggio di questa ricerca.",
-      "existing-search-warning": "È presente una ricerca salvata in precedenza con la stessa query: {{title}}",
-      "info-message": "Le ricerche salvate vengono archiviate localmente nel browser e saranno disponibili solo su questo dispositivo.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Salva",
-      "saved-queries-tooltip": "Salva in Query salvate",
-      "success-body": "Ricerca salvata correttamente.",
-      "success-message": "Ricerca salvata correttamente.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Operazione riuscita",
-      "title": "Salva ricerca corrente",
+      "title": "",
       "title-label": "Titolo",
-      "tooltip": "Salva ricerca"
+      "tooltip": ""
     }
   },
   "series": {

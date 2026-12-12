@@ -1,7 +1,8 @@
 ARG grafana_version=12.3.0@sha256:96a793a92c9a77cf543d6e5c55100cd296ed9e22487dc3d069331364c456247b
-ARG grafana_image=grafana-enterprise
+ARG grafana_image=grafana
+ARG grafana_repository
 
-FROM grafana/${grafana_image}:${grafana_version}
+FROM ${grafana_repository:-grafana/${grafana_image}}:${grafana_version}
 
 ARG anonymous_auth_enabled=true
 ARG development=false

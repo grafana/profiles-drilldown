@@ -106,6 +106,11 @@
     },
     "title": "建立錄製規則"
   },
+  "datasource-context": {
+    "error-title": "無法選取資料來源",
+    "loading": "正在選取資料來源...",
+    "missing-uid": "未選取資料來源 UID。"
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "{{title}}火焰圖範圍",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1 小時前與現在",
       "1h-ago-vs-now-description": "30 分鐘窗口",
       "24h-ago-vs-now": "24 小時前與現在",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "1 小時區間",
       "6h-ago-vs-now": "6 小時前與現在",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "1 小時區間",
       "label": "比較預設值",
       "placeholder": "選擇預設值"
     },
@@ -612,30 +617,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "沒有要顯示的已儲存搜尋結果。",
-      "no-searches-tooltip": "沒有要載入的已儲存搜尋結果",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "移除",
-      "saved-query-tooltip": "載入已儲存的查詢",
+      "saved-query-tooltip": "",
       "select": "選取",
       "select-pyroscope-query": "請選擇一個 Pyroscope 查詢。",
-      "title": "載入先前已儲存的搜尋",
-      "tooltip": "載入已儲存搜尋"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "取消",
       "close": "關閉",
       "description-label": "描述",
-      "error-message": "儲存此搜尋時發生未預期的錯誤。",
-      "existing-search-warning": "之前已儲存了一個具有相同查詢的搜尋：{{title}}",
-      "info-message": "已儲存的搜尋會儲存在瀏覽器的本機資料中，且僅能在此裝置上使用。",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "儲存",
-      "saved-queries-tooltip": "儲存在「已儲存的查詢」中",
-      "success-body": "搜尋已成功儲存。",
-      "success-message": "搜尋已成功儲存。",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "成功",
-      "title": "儲存目前的搜尋結果",
+      "title": "",
       "title-label": "標題",
-      "tooltip": "儲存搜尋結果"
+      "tooltip": ""
     }
   },
   "series": {

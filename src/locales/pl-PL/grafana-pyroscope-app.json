@@ -106,6 +106,11 @@
     },
     "title": "Utwórz regułę rejestrowania"
   },
+  "datasource-context": {
+    "error-title": "Nie można wybrać źródła danych",
+    "loading": "Wybieranie źródła danych…",
+    "missing-uid": "Nie wybrano UID źródła danych."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "Zakres wykresu płomieniowego „{{title}}”",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1 godz. temu i teraz",
       "1h-ago-vs-now-description": "Przedział 30 min",
       "24h-ago-vs-now": "24 godz. temu i teraz",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "Przedział 1 h",
       "6h-ago-vs-now": "6 godz. temu i teraz",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "Przedział 1 h",
       "label": "Ustawienia wstępne porównania",
       "placeholder": "Wybierz ustawienia wstępne"
     },
@@ -615,30 +620,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Brak zapisanych wyszukiwań do wyświetlenia.",
-      "no-searches-tooltip": "Brak zapisanych wyszukiwań do wczytania",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Usuń",
-      "saved-query-tooltip": "Wczytaj zapisane zapytanie",
+      "saved-query-tooltip": "",
       "select": "Wybierz",
       "select-pyroscope-query": "Wybierz zapytanie Pyroscope.",
-      "title": "Wczytaj zapisane wcześniej wyszukiwanie",
-      "tooltip": "Wczytaj zapisane wyszukiwanie"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Anuluj",
       "close": "Zamknij",
       "description-label": "Opis",
-      "error-message": "Podczas zapisywania tego wyszukiwania wystąpił nieoczekiwany błąd.",
-      "existing-search-warning": "Istnieje już zapisane wyszukiwanie z tym samym zapytaniem: {{title}}",
-      "info-message": "Zapisane wyszukiwania są przechowywane lokalnie w przeglądarce i będą dostępne tylko na tym urządzeniu.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Zapisz",
-      "saved-queries-tooltip": "Dodaj do zapisanych zapytań",
-      "success-body": "Wyszukiwanie zostało zapisane.",
-      "success-message": "Wyszukiwanie zostało zapisane.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Powodzenie",
-      "title": "Zapisz bieżące wyszukiwanie",
+      "title": "",
       "title-label": "Tytuł",
-      "tooltip": "Zapisz wyszukiwanie"
+      "tooltip": ""
     }
   },
   "series": {

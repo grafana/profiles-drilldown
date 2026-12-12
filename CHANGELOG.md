@@ -1,5 +1,125 @@
 # Changelog
 
+## [3.2.2](https://github.com/grafana/profiles-drilldown/compare/v3.2.1...v3.2.2) (2026-12-10)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** bump plugin workflows to v13.0.1 ([#1287](https://github.com/grafana/profiles-drilldown/issues/1287)) ([e02801f](https://github.com/grafana/profiles-drilldown/commit/e02801fa9b0b244b8fa76d7acc30957d31c3c1b5))
+
+
+### 🧹 Chore
+
+* update packages ([#1277](https://github.com/grafana/profiles-drilldown/issues/1277)) ([1ded173](https://github.com/grafana/profiles-drilldown/commit/1ded17390d754e6be93e53ba23ece097c1158cc8))
+
+## [3.2.1](https://github.com/grafana/profiles-drilldown/compare/v3.2.0...v3.2.1) (2026-12-07)
+
+
+### 🐛 Bug Fixes
+
+* align saved query icons, labels, and order with the panel editor ([#1260](https://github.com/grafana/profiles-drilldown/issues/1260)) ([e7ff5e8](https://github.com/grafana/profiles-drilldown/commit/e7ff5e8c3051fa3562fbe4c12a663e1c69b1c012))
+* **deps:** bump pnpm overrides for CVE remediation ([#1259](https://github.com/grafana/profiles-drilldown/issues/1259)) ([7c447b8](https://github.com/grafana/profiles-drilldown/commit/7c447b86793647b9176941edb73e42310449ba7d))
+* **security/high/:** update dependency dompurify to ~3.5.0 [security] ([#1281](https://github.com/grafana/profiles-drilldown/issues/1281)) ([a685e4d](https://github.com/grafana/profiles-drilldown/commit/a685e4d91f7cfb5541d613fa92a831658557c945))
+* **security/low/:** update dependency minimatch@&gt;=7 &lt;11.0.1 to v11.0.10 [security] ([#1282](https://github.com/grafana/profiles-drilldown/issues/1282)) ([77889bd](https://github.com/grafana/profiles-drilldown/commit/77889bd0720a93c9fc3ec1f190a1579ae3d525d6))
+* **security/medium/samples/rideshare:** update module go.opentelemetry.io/otel/sdk to v1.47.0 [security] ([#1255](https://github.com/grafana/profiles-drilldown/issues/1255)) ([1ba0a85](https://github.com/grafana/profiles-drilldown/commit/1ba0a852e68644cd8e88d352b7c650f25745c54a))
+* **security/medium/samples/rideshare:** update module go.opentelemetry.io/otel/trace to v1.47.0 [security] ([#1256](https://github.com/grafana/profiles-drilldown/issues/1256)) ([22bd9ee](https://github.com/grafana/profiles-drilldown/commit/22bd9eed62bf3a6aacd9c8bd253f588a2635ad02))
+* **security/medium/:** update dependency glob@&gt;=9 &lt;14.0.2 to v14.0.6 [security] ([#1267](https://github.com/grafana/profiles-drilldown/issues/1267)) ([1530fc4](https://github.com/grafana/profiles-drilldown/commit/1530fc4ee45f72a495c43a343dc66a2b8ee2fa87))
+
+
+### 📝 Documentation
+
+* document flame graph tooltips and sandwich view ([#1279](https://github.com/grafana/profiles-drilldown/issues/1279)) ([8947cd3](https://github.com/grafana/profiles-drilldown/commit/8947cd3e55c25c8125ade454b6bcbb0a11e86ee1))
+* document Labels filters on group-by panels and counts ([#1280](https://github.com/grafana/profiles-drilldown/issues/1280)) ([ffae762](https://github.com/grafana/profiles-drilldown/commit/ffae76274038c3e0835c872a88315c9111c57a7d))
+
+
+### 🧹 Chore
+
+* bump @grafana/create-plugin configuration to 10.0.0 ([#1263](https://github.com/grafana/profiles-drilldown/issues/1263)) ([34a1a15](https://github.com/grafana/profiles-drilldown/commit/34a1a156cb2a044baf652b69b7f828dc1fb9554e))
+* **deps:** update ca trust base images [security] ([#1264](https://github.com/grafana/profiles-drilldown/issues/1264)) ([aa88f86](https://github.com/grafana/profiles-drilldown/commit/aa88f86bc0eaf60e9b869acf038ecb08418819da))
+* **deps:** update dependency @swc/core to v1.16.22 ([#1265](https://github.com/grafana/profiles-drilldown/issues/1265)) ([a284295](https://github.com/grafana/profiles-drilldown/commit/a284295ef274ce4cf0f35a273f3d3b4366103829))
+* **deps:** update dependency @swc/helpers to v0.5.24 ([#1266](https://github.com/grafana/profiles-drilldown/issues/1266)) ([05d68a8](https://github.com/grafana/profiles-drilldown/commit/05d68a8298cf58f78ac185ab960a8c1c804442db))
+* **deps:** update dependency @types/lodash to v4.17.28 ([#1268](https://github.com/grafana/profiles-drilldown/issues/1268)) ([a2240c6](https://github.com/grafana/profiles-drilldown/commit/a2240c6e5bad607bef8ec042df9c7f9c2f274732))
+* **deps:** update dependency @types/react to v18.3.32 ([#1269](https://github.com/grafana/profiles-drilldown/issues/1269)) ([7651159](https://github.com/grafana/profiles-drilldown/commit/765115978080a4c9f4369b885d588362924794a8))
+* **deps:** update dependency jest-canvas-mock to v2.5.8 ([#1271](https://github.com/grafana/profiles-drilldown/issues/1271)) ([dfb44d3](https://github.com/grafana/profiles-drilldown/commit/dfb44d3f5604f75925a38b3c9799dde613928748))
+* **deps:** update dependency minimatch@&gt;=7 &lt;11.0.1 to v11.0.9 ([#1272](https://github.com/grafana/profiles-drilldown/issues/1272)) ([6a15829](https://github.com/grafana/profiles-drilldown/commit/6a15829d9b09a65755bc7f4daa4f2ff9db964851))
+* **deps:** update dependency semver@6 to v7.8.6 ([#1273](https://github.com/grafana/profiles-drilldown/issues/1273)) ([1ccb4ba](https://github.com/grafana/profiles-drilldown/commit/1ccb4ba52c728fe249ffc9fbe7a14fc659efce22))
+* **deps:** update eslint ([#1274](https://github.com/grafana/profiles-drilldown/issues/1274)) ([c4b1e04](https://github.com/grafana/profiles-drilldown/commit/c4b1e04004df94973b71525cdd81a61eb532ce39))
+* **deps:** update grafana/plugin-actions/bundle-size action to v1.1.2 ([#1275](https://github.com/grafana/profiles-drilldown/issues/1275)) ([cb8f961](https://github.com/grafana/profiles-drilldown/commit/cb8f961020293736a455c622bed62fd13ac46d32))
+* **deps:** update node.js to v24.22.3 ([#1276](https://github.com/grafana/profiles-drilldown/issues/1276)) ([e7852ac](https://github.com/grafana/profiles-drilldown/commit/e7852ac7a98f5d7bb18a8c26b176ab62db4aaca8))
+
+## [3.2.0](https://github.com/grafana/profiles-drilldown/compare/v3.1.0...v3.2.0) (2026-11-12)
+
+
+### 🎉 Features
+
+* bump @grafana/sign-plugin and node version ([#1206](https://github.com/grafana/profiles-drilldown/issues/1206)) ([2baa021](https://github.com/grafana/profiles-drilldown/commit/2baa02170f55d36901f89949001eb6b7631c723a))
+* replace config.datasources in kgAnnotations ([#1224](https://github.com/grafana/profiles-drilldown/issues/1224)) ([43cc1dc](https://github.com/grafana/profiles-drilldown/commit/43cc1dccfb77f93215df8c8f1e09628dfa15073c))
+* replace config.datasources in SceneExemplarTable ([#1226](https://github.com/grafana/profiles-drilldown/issues/1226)) ([0fcebc9](https://github.com/grafana/profiles-drilldown/commit/0fcebc97302407f9130cd4293dbaab909274e35f))
+* replace hardcoded api calls with supported functions ([#1240](https://github.com/grafana/profiles-drilldown/issues/1240)) ([1b44bf0](https://github.com/grafana/profiles-drilldown/commit/1b44bf0aa5c114af609b601e9c94eb06dcb1139e))
+* replace legacy plugin-proxy calls ([#1254](https://github.com/grafana/profiles-drilldown/issues/1254)) ([5aeaca3](https://github.com/grafana/profiles-drilldown/commit/5aeaca3cb3cfaa95f2d77ea350fde7942afed345))
+* replace X-Grafana-Org-Id headers with backendSrv calls ([#1246](https://github.com/grafana/profiles-drilldown/issues/1246)) ([70e9580](https://github.com/grafana/profiles-drilldown/commit/70e95809267a5f9638c164d782e91f257f45b8ab))
+* resolve dataSourceUid from context ([#1203](https://github.com/grafana/profiles-drilldown/issues/1203)) ([1769372](https://github.com/grafana/profiles-drilldown/commit/17693722cca19d5bb0ef645d13f1a76aa075b3e3))
+* show Asserts insights for the selected service ([#1238](https://github.com/grafana/profiles-drilldown/issues/1238)) ([175d797](https://github.com/grafana/profiles-drilldown/commit/175d7976c0b018ba00ad7301eaf3d54ed634799e))
+* use OpenFeature providers from @grafana/runtime ([#1193](https://github.com/grafana/profiles-drilldown/issues/1193)) ([3a95890](https://github.com/grafana/profiles-drilldown/commit/3a95890cdab9c83e185775b8b063006eeff547a9))
+
+
+### 🐛 Bug Fixes
+
+* apply ad-hoc filters to Labels group-by panels and counts ([#1225](https://github.com/grafana/profiles-drilldown/issues/1225)) ([ea780d7](https://github.com/grafana/profiles-drilldown/commit/ea780d7feae85d38f0dfd32393a0f9f94fbbbee0))
+* **deps:** bump pnpm overrides for CVE remediation ([#1243](https://github.com/grafana/profiles-drilldown/issues/1243)) ([3f7cefd](https://github.com/grafana/profiles-drilldown/commit/3f7cefdc1488b021ffe9bff8f5147695f74205f0))
+* make saved-query flag reads reactive ([#1242](https://github.com/grafana/profiles-drilldown/issues/1242)) ([16b68a5](https://github.com/grafana/profiles-drilldown/commit/16b68a516244014d2689f93e2c88990a8ac28bfb))
+* preserve clear comparison button accessible name ([#1253](https://github.com/grafana/profiles-drilldown/issues/1253)) ([4d3e8bc](https://github.com/grafana/profiles-drilldown/commit/4d3e8bce7314ee17c99772742c038816c2528441))
+* **security/medium/:** update dependency glob to v14 [security] ([#1227](https://github.com/grafana/profiles-drilldown/issues/1227)) ([237b8d9](https://github.com/grafana/profiles-drilldown/commit/237b8d9b90f70d4025577afa82bf78182998c7ae))
+* **security/unknown/samples/rideshare:** update module github.com/klauspost/compress to v1.20.2 [security] ([#1245](https://github.com/grafana/profiles-drilldown/issues/1245)) ([68d3327](https://github.com/grafana/profiles-drilldown/commit/68d3327b484dbb267bdd3c8ecba37edbfc6a39d2))
+
+
+### 🧪 Tests
+
+* add stable selectors for profiles drilldown journeys ([#1251](https://github.com/grafana/profiles-drilldown/issues/1251)) ([157cdb8](https://github.com/grafana/profiles-drilldown/commit/157cdb88d103f11ffa2e53c23d3940d4035d421c))
+
+
+### 🧹 Chore
+
+* bump @grafana/create-plugin configuration to 7.17.0 ([#1232](https://github.com/grafana/profiles-drilldown/issues/1232)) ([d24a0d5](https://github.com/grafana/profiles-drilldown/commit/d24a0d5a7e47f513bca25063453f34498786d3f0))
+* **ci:** fix broken snapshot tests ([#1216](https://github.com/grafana/profiles-drilldown/issues/1216)) ([54fb9d1](https://github.com/grafana/profiles-drilldown/commit/54fb9d1a97094fe855ddae59a6cc4871139a0f3a))
+* **deps:** update ca trust base images [security] ([#1229](https://github.com/grafana/profiles-drilldown/issues/1229)) ([233930e](https://github.com/grafana/profiles-drilldown/commit/233930e0027712473f37af68fc7ee591034253f7))
+* **deps:** update dependency @swc/core to v1.16.20 ([#1230](https://github.com/grafana/profiles-drilldown/issues/1230)) ([bfb86b8](https://github.com/grafana/profiles-drilldown/commit/bfb86b8419ae5ed18866a0e96c744bb785e3e5ee))
+* **deps:** update eslint ([#1235](https://github.com/grafana/profiles-drilldown/issues/1235)) ([87a0133](https://github.com/grafana/profiles-drilldown/commit/87a0133f22d0fae143c594dca2fa265e4180a03d))
+* glob fix ([#1231](https://github.com/grafana/profiles-drilldown/issues/1231)) ([7fffea5](https://github.com/grafana/profiles-drilldown/commit/7fffea51ea25347e675360db1f3d25a09fea0b93))
+* update packages ([#1215](https://github.com/grafana/profiles-drilldown/issues/1215)) ([4a6703e](https://github.com/grafana/profiles-drilldown/commit/4a6703e12b235ab5d71dc697af8b36d8efcc4c3f))
+
+## [3.1.0](https://github.com/grafana/profiles-drilldown/compare/v3.0.0...v3.1.0) (2026-10-21)
+
+
+### 🎉 Features
+
+* replace config.apps with getAppPluginVersion ([#1185](https://github.com/grafana/profiles-drilldown/issues/1185)) ([2d450c3](https://github.com/grafana/profiles-drilldown/commit/2d450c336ee333ead9bfb2584337693615c96acb))
+* replace config.appSubUrl with locationUtil.assureBaseUrl ([#1187](https://github.com/grafana/profiles-drilldown/issues/1187)) ([68102b4](https://github.com/grafana/profiles-drilldown/commit/68102b48791c0768aeee010bafa99c6efbff9988))
+
+
+### 🐛 Bug Fixes
+
+* **deps:** bump @grafana/flamegraph to 13.2.4 ([#1194](https://github.com/grafana/profiles-drilldown/issues/1194)) ([6fcc10e](https://github.com/grafana/profiles-drilldown/commit/6fcc10ebade9f6cc0ee5604c86f386b14ed8ef7f))
+* **e2e:** add explicit types for implicit any parameters ([#1201](https://github.com/grafana/profiles-drilldown/issues/1201)) ([7b18616](https://github.com/grafana/profiles-drilldown/commit/7b1861602d10384b8f54768ce7145acd72691429))
+* preserve gcx export selectors and consolidate helpers ([#1142](https://github.com/grafana/profiles-drilldown/issues/1142)) ([7ca0f98](https://github.com/grafana/profiles-drilldown/commit/7ca0f98d6713cafa979aa3f28dedec95f56b59e5))
+* preserve span selector remove button layout ([#1198](https://github.com/grafana/profiles-drilldown/issues/1198)) ([7330fc3](https://github.com/grafana/profiles-drilldown/commit/7330fc3c4b0787c7f6964a21448eb8d73272bca6))
+* use EmptyState from @grafana/ui ([#1196](https://github.com/grafana/profiles-drilldown/issues/1196)) ([2630626](https://github.com/grafana/profiles-drilldown/commit/26306266300c35d729f2d370273442884dd6cc64))
+* use stock Button APIs in profiles-drilldown ([#1195](https://github.com/grafana/profiles-drilldown/issues/1195)) ([06b37be](https://github.com/grafana/profiles-drilldown/commit/06b37be56332f326ecc8b0adc242513447ca47cb))
+
+
+### 📝 Documentation
+
+* Add Grafana Play link to the Profiles Drilldown landing page ([#1202](https://github.com/grafana/profiles-drilldown/issues/1202)) ([a9ed0d7](https://github.com/grafana/profiles-drilldown/commit/a9ed0d7a9b277777c00225ca47f14d04b9aa96d3))
+
+
+### 🧹 Chore
+
+* bump @grafana/create-plugin configuration to 7.11.0 ([#1153](https://github.com/grafana/profiles-drilldown/issues/1153)) ([1dd0706](https://github.com/grafana/profiles-drilldown/commit/1dd07067ca10f8773b4cd06fd39998e5bd4e00d5))
+* **deps:** bump basic-ftp ([#1205](https://github.com/grafana/profiles-drilldown/issues/1205)) ([b837577](https://github.com/grafana/profiles-drilldown/commit/b837577305f242d62be725b30c33d3aa1a30b25a))
+* **deps:** lock file maintenance ([#1184](https://github.com/grafana/profiles-drilldown/issues/1184)) ([8a336f3](https://github.com/grafana/profiles-drilldown/commit/8a336f3dcde299f260a1568ee8cf9484d6407c77))
+* **deps:** lock file maintenance ([#1199](https://github.com/grafana/profiles-drilldown/issues/1199)) ([765d43b](https://github.com/grafana/profiles-drilldown/commit/765d43b3b2eabd289ce1e7707e4c8739c4774b91))
+* Remove profilesHeatmap feature flag ([#1175](https://github.com/grafana/profiles-drilldown/issues/1175)) ([3030a2e](https://github.com/grafana/profiles-drilldown/commit/3030a2e30f0f57f15e5b53df37ecae6b030625fd))
+
 ## [3.0.0](https://github.com/grafana/profiles-drilldown/compare/v2.3.1...v3.0.0) (2026-10-09)
 
 

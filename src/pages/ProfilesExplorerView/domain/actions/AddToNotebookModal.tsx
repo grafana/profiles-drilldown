@@ -22,7 +22,7 @@ export function AddToNotebookModal({ capture, onClose }: { capture: NotebookCapt
   }
   return (
     <Modal title={t('notebook.context.add', 'Add query context to notebook')} isOpen onDismiss={onClose}>
-      {React.createElement(Form, { ...capture, onClose, onAdded: onClose })}
+      <Form {...capture} onClose={onClose} />
     </Modal>
   );
 }

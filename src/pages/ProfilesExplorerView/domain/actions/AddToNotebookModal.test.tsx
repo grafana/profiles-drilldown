@@ -60,7 +60,7 @@ describe('AddToNotebookModal', () => {
     expect(formProps).not.toHaveProperty('capturedTimeRange');
     fireEvent.click(screen.getByText('Cancel'));
     fireEvent.click(screen.getByText('Dismiss'));
-    formProps?.onAdded?.({ uid: 'notebook-uid', title: 'Notebook', url: '/notebooks/notebook-uid' });
+    formProps?.onClose();
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 });

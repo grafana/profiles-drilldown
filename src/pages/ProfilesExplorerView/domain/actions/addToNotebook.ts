@@ -4,6 +4,7 @@ import { config } from '@grafana/runtime';
 import { SceneDataTransformer, sceneGraph, SceneQueryRunner, type VizPanel } from '@grafana/scenes';
 
 import { getExploreUrl } from '../../helpers/getExploreUrl';
+import { PYROSCOPE_DATA_SOURCE } from '../../infrastructure/pyroscope-data-sources';
 import { type TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
 import { getPanelData } from './addToDashboard';
 
@@ -16,7 +17,6 @@ export interface NotebookCapture {
 
 export interface AddToNotebookFormProps extends NotebookCapture {
   onClose: () => void;
-  onAdded?: (notebook: { uid: string; title: string; url: string }) => void;
 }
 
 export class EventOpenAddToNotebook extends BusEventWithPayload<NotebookCapture> {
@@ -35,7 +35,7 @@ function captureBound(raw: DateTime | string, resolved: DateTime): string {
   return (typeof raw === 'string' ? resolved : raw).toISOString();
 }
 
-export function captureNotebookContext(vizPanel: VizPanel): NotebookCapture | undefined {
+export function getNotebookQueryContext(vizPanel: VizPanel) {
   if (
     vizPanel.state.pluginId !== 'timeseries' ||
     !(vizPanel.state.$data instanceof SceneDataTransformer) ||
@@ -44,20 +44,28 @@ export function captureNotebookContext(vizPanel: VizPanel): NotebookCapture | un
     return undefined;
   }
   const { panel, range } = getPanelData(vizPanel);
-  const datasourceUid = typeof panel.datasource === 'object' ? panel.datasource?.uid : undefined;
+  const datasource = panel.datasource;
   const target = panel.targets?.[0];
   if (
-    !datasourceUid ||
+    typeof datasource !== 'object' ||
+    datasource?.type !== PYROSCOPE_DATA_SOURCE.type ||
+    !datasource.uid ||
+    datasource.uid.startsWith('$') ||
     panel.targets?.length !== 1 ||
     target?.queryType !== 'metrics' ||
     typeof target.refId !== 'string' ||
     typeof target.profileTypeId !== 'string' ||
+    !target.profileTypeId.trim() ||
+    target.profileTypeId.startsWith('$') ||
     typeof target.labelSelector !== 'string' ||
+    !target.labelSelector.trim() ||
+    /\$\{[^}]+\}|"\$serviceName"/.test(target.labelSelector) ||
     !Array.isArray(target.groupBy) ||
     !target.groupBy.every((label) => typeof label === 'string')
   ) {
     return undefined;
   }
+  const datasourceUid = datasource.uid;
   const query: TimeSeriesQuery & { limit?: number } = {
     refId: target.refId,
     queryType: 'metrics',
@@ -66,12 +74,22 @@ export function captureNotebookContext(vizPanel: VizPanel): NotebookCapture | un
     groupBy: [...target.groupBy],
     ...(typeof target.limit === 'number' && { limit: target.limit }),
   };
+  const timeZone = sceneGraph.getTimeRange(vizPanel).getTimeZone();
   const capturedTimeRange = {
     from: captureBound(range.raw.from, range.from),
     to: captureBound(range.raw.to, range.to),
-    timeZone: sceneGraph.getTimeRange(vizPanel).getTimeZone(),
+    timeZone: !timeZone || timeZone === 'browser' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone,
   };
-  const context = JSON.stringify({ datasourceUid, query, capturedTimeRange }, null, 2)
+  return { datasourceUid, query, capturedTimeRange };
+}
+
+export function captureNotebookContext(vizPanel: VizPanel): NotebookCapture | undefined {
+  const queryContext = getNotebookQueryContext(vizPanel);
+  if (!queryContext) {
+    return undefined;
+  }
+  const { datasourceUid, query, capturedTimeRange } = queryContext;
+  const context = JSON.stringify(queryContext, null, 2)
     .split('\n')
     .map((line) => `    ${line}`)
     .join('\n');
@@ -79,7 +97,7 @@ export function captureNotebookContext(vizPanel: VizPanel): NotebookCapture | un
   const title = t('notebook.context.title', 'Profiles Drilldown query context');
   const description = t(
     'notebook.context.description',
-    'Context only: this is a query handoff, not a chart or captured profile. Custom transformations, exemplars, and flame graphs are not exported.'
+    'Context only. Open the saved Pyroscope query in Explore to run it again.'
   );
   const linkText = t('notebook.context.open-query', 'Open query in Explore');
   return {

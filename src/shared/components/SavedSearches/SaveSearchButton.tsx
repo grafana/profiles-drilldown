@@ -1,12 +1,13 @@
 import { t } from '@grafana/i18n';
 import { usePluginComponent } from '@grafana/runtime';
 import { sceneGraph, SceneObject } from '@grafana/scenes';
-import { GrafanaPyroscopeDataQuery } from '@grafana/schema/dist/esm/raw/composable/grafanapyroscope/dataquery/x/GrafanaPyroscopeDataQuery_types.gen';
 import { ToolbarButton } from '@grafana/ui';
+import { GrafanaPyroscopeDataQuery } from '@shared/domain/pyroscopeDataQuery';
+import { useFlagQueryLibrary } from '@shared/infrastructure/featureFlags/featureFlags';
 import React, { useMemo, useState } from 'react';
 
 import { ProfileMetricVariable } from '../../../pages/ProfilesExplorerView/domain/variables/ProfileMetricVariable';
-import { isQueryLibrarySupported, OpenQueryLibraryComponentProps } from './saveSearch';
+import { OpenQueryLibraryComponentProps } from './saveSearch';
 import { SaveSearchModal } from './SaveSearchModal';
 import {
   filtersToLabelSelectorExpression,
@@ -21,6 +22,7 @@ interface Props {
 
 export function SaveSearchButton({ sceneRef }: Props) {
   const [saving, setSaving] = useState(false);
+  const queryLibraryEnabled = useFlagQueryLibrary();
   const { component: OpenQueryLibraryComponent, isLoading: isLoadingExposedComponent } =
     usePluginComponent<OpenQueryLibraryComponentProps>('grafana/query-library-context/v1');
 
@@ -49,7 +51,7 @@ export function SaveSearchButton({ sceneRef }: Props) {
           variant="canvas"
           icon="save"
           onClick={() => setSaving(true)}
-          tooltip={t('saved-searches.save.tooltip', 'Save search')}
+          tooltip={t('saved-searches.save.tooltip', 'Save query')}
         />
         {saving && <SaveSearchModal dsUid={dsUid} sceneRef={sceneRef} onClose={() => setSaving(false)} />}
       </>
@@ -80,9 +82,11 @@ export function SaveSearchButton({ sceneRef }: Props) {
     return null;
   }
 
-  if (!isQueryLibrarySupported()) {
+  if (!queryLibraryEnabled) {
     return fallbackComponent;
-  } else if (isLoadingExposedComponent || !OpenQueryLibraryComponent) {
+  }
+
+  if (isLoadingExposedComponent || !OpenQueryLibraryComponent) {
     return null;
   }
 
@@ -90,7 +94,7 @@ export function SaveSearchButton({ sceneRef }: Props) {
     <OpenQueryLibraryComponent
       datasourceFilters={[dsName]}
       query={query}
-      tooltip={t('saved-searches.save.saved-queries-tooltip', 'Save in Saved queries')}
+      tooltip={t('saved-searches.save.saved-queries-tooltip', 'Save query')}
     />
   );
 }

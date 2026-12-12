@@ -106,6 +106,11 @@
     },
     "title": "创建录制规则"
   },
+  "datasource-context": {
+    "error-title": "无法选择数据源",
+    "loading": "正在选择数据源…",
+    "missing-uid": "未选择数据源 UID。"
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "{{title}}火焰图范围",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1 小时前与现在",
       "1h-ago-vs-now-description": "30 分钟窗口",
       "24h-ago-vs-now": "24 小时前与现在",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "1 小时窗口",
       "6h-ago-vs-now": "6 小时前与现在",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "1 小时窗口",
       "label": "比较预设",
       "placeholder": "选择一个预设"
     },
@@ -612,30 +617,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "没有要显示的已保存搜索。",
-      "no-searches-tooltip": "没有要加载的已保存搜索",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "移除",
-      "saved-query-tooltip": "加载已保存的查询",
+      "saved-query-tooltip": "",
       "select": "选择",
       "select-pyroscope-query": "请选择一个 Pyroscope 查询。",
-      "title": "加载之前保存的搜索",
-      "tooltip": "加载已保存的搜索"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "取消",
       "close": "关闭",
       "description-label": "描述",
-      "error-message": "保存此搜索时出现意外错误。",
-      "existing-search-warning": "之前保存的一个搜索具有相同查询：{{title}}",
-      "info-message": "已保存的搜索会存储在您的浏览器本地，并且只能在此设备上使用。",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "保存",
-      "saved-queries-tooltip": "保存在“已保存的查询”中",
-      "success-body": "已成功保存搜索。",
-      "success-message": "已成功保存搜索。",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "成功",
-      "title": "保存当前搜索",
+      "title": "",
       "title-label": "标题",
-      "tooltip": "保存搜索"
+      "tooltip": ""
     }
   },
   "series": {

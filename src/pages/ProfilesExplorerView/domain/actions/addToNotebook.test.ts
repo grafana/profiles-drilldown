@@ -99,7 +99,7 @@ describe('notebook query context', () => {
     expect(capture.defaultTitle).toBe('Profiles Drilldown query context');
     expect(capture.cells).toHaveLength(1);
     expect(capture.cells[0].kind).toBe('markdown');
-    expect(capture.cells[0].text).toContain('Context only:');
+    expect(capture.cells[0].text).toContain('Context only.');
     const context = readContext(capture.cells[0].text);
     expect(context).toEqual({
       datasourceUid: 'pyroscope-production',
@@ -154,6 +154,15 @@ describe('notebook query context', () => {
       to: '2026-10-05T09:00:00.000Z',
       timeZone: 'America/Los_Angeles',
     });
+  });
+
+  it('omits query context when the Pyroscope source or query contains unresolved variables', () => {
+    const { panel, runner } = setup();
+    const query = runner.state.queries[0];
+    runner.setState({ queries: [{ ...query, labelSelector: '{service_name="${missing}"}' }] });
+    expect(captureNotebookContext(panel)).toBeUndefined();
+    runner.setState({ queries: [query], datasource: { ...runner.state.datasource, uid: '$missing' } });
+    expect(captureNotebookContext(panel)).toBeUndefined();
   });
 
   it('hides without extension/permissions, allows write OR create, rechecks permission on click', () => {

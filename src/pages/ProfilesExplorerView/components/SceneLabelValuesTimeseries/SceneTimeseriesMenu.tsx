@@ -1,4 +1,4 @@
-import { PanelMenuItem } from '@grafana/data';
+import { PanelMenuItem, toIconName } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { reportInteraction, usePluginComponent } from '@grafana/runtime';
 import {
@@ -21,7 +21,12 @@ import {
   EventOpenAddToDashboard,
   getPanelData,
 } from '../../domain/actions/addToDashboard';
-import { canAddToNotebook, captureNotebookContext, EventOpenAddToNotebook } from '../../domain/actions/addToNotebook';
+import {
+  canAddToNotebook,
+  captureNotebookContext,
+  EventOpenAddToNotebook,
+  getNotebookQueryContext,
+} from '../../domain/actions/addToNotebook';
 import { useNotebookForm } from '../../domain/actions/AddToNotebookModal';
 import { FavAction } from '../../domain/actions/FavAction';
 import { SelectAction } from '../../domain/actions/SelectAction';
@@ -131,10 +136,10 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
       this.state.includeAddToNotebook &&
       canAddToNotebook() &&
       notebookPanel instanceof VizPanel &&
-      captureNotebookContext(notebookPanel)
+      getNotebookQueryContext(notebookPanel)
     ) {
       menuItems.push({
-        iconClassName: 'book',
+        iconClassName: toIconName('gf-notebook') ?? 'book',
         text: t('notebook.context.add', 'Add query context to notebook'),
         onClick: () => this.onClickAddToNotebook(),
       });
@@ -292,8 +297,11 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
     }, [model, isLoadingAddToDashboardForm, addToDashboardForm]);
 
     useEffect(() => {
-      model.setState({ includeAddToNotebook: Boolean(NotebookForm) });
-      model.setState({ items: model.buildMenuItems() });
+      const includeAddToNotebook = Boolean(NotebookForm);
+      if (model.state.includeAddToNotebook !== includeAddToNotebook) {
+        model.setState({ includeAddToNotebook });
+        model.setState({ items: model.buildMenuItems() });
+      }
     }, [model, NotebookForm]);
 
     return <VizPanelMenu.Component model={model as unknown as VizPanelMenu} />;

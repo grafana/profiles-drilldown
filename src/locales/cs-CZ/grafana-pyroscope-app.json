@@ -106,6 +106,11 @@
     },
     "title": "Vytvořit pravidlo nahrávání"
   },
+  "datasource-context": {
+    "error-title": "Zdroj dat nelze vybrat",
+    "loading": "Výběr zdroje dat…",
+    "missing-uid": "Nebylo vybráno žádné UID zdroje dat."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "Rozsah flame grafu {{title}}",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "Před 1 hodinou vs. teď",
       "1h-ago-vs-now-description": "30minutové okno",
       "24h-ago-vs-now": "Před 24 hodinami vs. teď",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "1hodinové okno",
       "6h-ago-vs-now": "Před 6 hodinami vs. teď",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "1hodinové okno",
       "label": "Předvolby srovnání",
       "placeholder": "Vyberte předvolbu"
     },
@@ -615,30 +620,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Žádná uložená vyhledávání k zobrazení.",
-      "no-searches-tooltip": "Žádná uložená vyhledávání k načtení",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Odebrat",
-      "saved-query-tooltip": "Načíst uložený dotaz",
+      "saved-query-tooltip": "",
       "select": "Vybrat",
       "select-pyroscope-query": "Vyberte dotaz Pyroscope.",
-      "title": "Načíst dříve uložené vyhledávání",
-      "tooltip": "Načíst uložené vyhledávání"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Zrušit",
       "close": "Zavřít",
       "description-label": "Popis",
-      "error-message": "Při ukládání tohoto vyhledávání došlo k neočekávané chybě.",
-      "existing-search-warning": "Existuje dříve uložené vyhledávání se stejným dotazem: {{title}}",
-      "info-message": "Uložená vyhledávání se ukládají místně do vašeho prohlížeče a budou k dispozici pouze na tomto zařízení.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Uložit",
-      "saved-queries-tooltip": "Uložit do uložených dotazů",
-      "success-body": "Vyhledávání bylo úspěšně uloženo.",
-      "success-message": "Vyhledávání bylo úspěšně uloženo.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Úspěch",
-      "title": "Uložit současné vyhledávání",
+      "title": "",
       "title-label": "Název",
-      "tooltip": "Uložit vyhledávání"
+      "tooltip": ""
     }
   },
   "series": {

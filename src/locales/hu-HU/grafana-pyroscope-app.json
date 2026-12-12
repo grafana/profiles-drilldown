@@ -106,6 +106,11 @@
     },
     "title": "Rögzítési szabály létrehozása"
   },
+  "datasource-context": {
+    "error-title": "Nem lehet kiválasztani az adatforrást",
+    "loading": "Adatforrás kiválasztása…",
+    "missing-uid": "Nincs kiválasztva adatforrás-UID."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "{{title}} lángdiagram tartománya",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1 órával ezelőtt és most",
       "1h-ago-vs-now-description": "30 perces intervallum",
       "24h-ago-vs-now": "24 órája és most",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "1 órás intervallum",
       "6h-ago-vs-now": "6 órája és most",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "1 órás intervallum",
       "label": "Összehasonlítási sablonok",
       "placeholder": "Válasszon egy sablont"
     },
@@ -613,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Nincsenek megjeleníthető mentett keresések.",
-      "no-searches-tooltip": "Nincsenek betölthető mentett keresések",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Eltávolítás",
-      "saved-query-tooltip": "Mentett lekérdezés betöltése",
+      "saved-query-tooltip": "",
       "select": "Kiválasztás",
       "select-pyroscope-query": "Válasszon egy Pyroscope-lekérdezést.",
-      "title": "Korábban mentett keresés betöltése",
-      "tooltip": "Mentett keresés betöltése"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "Mégse",
       "close": "Bezárás",
       "description-label": "Leírás",
-      "error-message": "Váratlan hiba történt a keresés mentése közben.",
-      "existing-search-warning": "Már létezik egy korábban mentett keresés ugyanezzel a lekérdezéssel: {{title}}",
-      "info-message": "A mentett kereséseket a böngésző helyileg tárolja, így azok csak ezen az eszközön lesznek elérhetőek.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Mentés",
-      "saved-queries-tooltip": "Mentés a mentett lekérdezések közé",
-      "success-body": "Keresés sikeresen mentve.",
-      "success-message": "Keresés sikeresen mentve.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Sikerült",
-      "title": "Aktuális keresés mentése",
+      "title": "",
       "title-label": "Cím",
-      "tooltip": "Keresés mentése"
+      "tooltip": ""
     }
   },
   "series": {

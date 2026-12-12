@@ -106,6 +106,11 @@
     },
     "title": "Kayıt kuralı oluştur"
   },
+  "datasource-context": {
+    "error-title": "Veri kaynağı seçilemiyor",
+    "loading": "Veri kaynağı seçiliyor...",
+    "missing-uid": "Hiçbir veri kaynağı UID'si seçilmedi."
+  },
   "diff-flame-graph": {
     "compare-panel": {
       "annotation-title": "{{title}} alev grafiği aralığı",
@@ -139,9 +144,9 @@
       "1h-ago-vs-now": "1 saat öncesi ve şimdi",
       "1h-ago-vs-now-description": "30 dakikalık aralık",
       "24h-ago-vs-now": "24 saat öncesi ve şimdi",
-      "24h-ago-vs-now-description": "",
+      "24h-ago-vs-now-description": "1 saatlik aralık",
       "6h-ago-vs-now": "6 saat öncesi ve şimdi",
-      "6h-ago-vs-now-description": "",
+      "6h-ago-vs-now-description": "1 saatlik aralık",
       "label": "Karşılaştırma ön ayarları",
       "placeholder": "Bir ön ayar seçin"
     },
@@ -613,30 +618,30 @@
   },
   "saved-searches": {
     "load": {
-      "no-searches": "Gösterilecek kayıtlı arama yok.",
-      "no-searches-tooltip": "Yüklenecek kayıtlı arama yok",
+      "no-searches": "",
+      "no-searches-tooltip": "",
       "remove-tooltip": "Kaldır",
-      "saved-query-tooltip": "Kayıtlı sorguyu yükle",
+      "saved-query-tooltip": "",
       "select": "Seçin",
       "select-pyroscope-query": "Lütfen bir Pyroscope sorgusu seçin.",
-      "title": "Önceden kaydedilmiş bir aramayı yükleyin",
-      "tooltip": "Kayıtlı aramayı yükle"
+      "title": "",
+      "tooltip": ""
     },
     "save": {
       "cancel": "İptal et",
       "close": "Kapat",
       "description-label": "Açıklama",
-      "error-message": "Bu arama kaydedilirken beklenmeyen bir hata oluştu.",
-      "existing-search-warning": "Aynı sorguya sahip, daha önceden kaydedilmiş bir arama var: {{title}}",
-      "info-message": "Kayıtlı aramalar tarayıcınızda yerel olarak depolanır ve yalnızca bu cihazda kullanılabilir.",
+      "error-message": "",
+      "existing-search-warning": "",
+      "info-message": "",
       "save": "Kaydet",
-      "saved-queries-tooltip": "Kayıtlı sorgulara kaydet",
-      "success-body": "Arama başarıyla kaydedildi.",
-      "success-message": "Arama başarıyla kaydedildi.",
+      "saved-queries-tooltip": "",
+      "success-body": "",
+      "success-message": "",
       "success-title": "Başarılı",
-      "title": "Mevcut aramayı kaydet",
+      "title": "",
       "title-label": "Başlık",
-      "tooltip": "Aramayı kaydet"
+      "tooltip": ""
     }
   },
   "series": {
