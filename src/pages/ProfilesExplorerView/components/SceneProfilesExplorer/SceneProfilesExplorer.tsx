@@ -92,6 +92,22 @@ export enum ExplorationType {
   FAVORITES = 'favorites',
 }
 
+/** Views that keep the service Workbench passed into an embedded exploration. */
+const EMBEDDED_SERVICE_VIEWS = new Set<ExplorationType>([
+  ExplorationType.PROFILE_TYPES,
+  ExplorationType.LABELS,
+  ExplorationType.FLAME_GRAPH,
+  ExplorationType.DIFF_FLAME_GRAPH,
+]);
+
+function embeddedExplorationType(value: SceneObjectUrlValues[string]): ExplorationType {
+  if (typeof value === 'string' && EMBEDDED_SERVICE_VIEWS.has(value as ExplorationType)) {
+    return value as ExplorationType;
+  }
+
+  return ExplorationType.LABELS;
+}
+
 export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorerState> {
   static get EXPLORATION_TYPE_OPTIONS() {
     return [
@@ -262,9 +278,9 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
   }
 
   updateFromUrl(values: SceneObjectUrlValues) {
-    // Don't update from URL if initialFilters are provided - we want to select the LABELS view as we are in embedded mode
+    // Embedded explorations open on the service from Workbench. A later flame graph selection stays put.
     if (this.initialFilters && this.initialFilters.length > 0) {
-      this.setExplorationType({ type: ExplorationType.LABELS, comesFromUserAction: false });
+      this.applyEmbeddedExplorationFromUrl(values);
       return;
     }
 
@@ -276,6 +292,21 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
         type: Object.values(ExplorationType).includes(type) ? type : SceneProfilesExplorer.DEFAULT_EXPLORATION_TYPE,
       });
     } else if (showSpanHeatmapChanged && this.state.explorationType === ExplorationType.FLAME_GRAPH) {
+      this.syncSpanHeatmapFromUrl();
+    }
+  }
+
+  private applyEmbeddedExplorationFromUrl(values: SceneObjectUrlValues) {
+    const next =
+      'explorationType' in values
+        ? embeddedExplorationType(values.explorationType)
+        : this.state.explorationType ?? ExplorationType.LABELS;
+
+    if (next !== this.state.explorationType || !this.state.body) {
+      this.setExplorationType({ type: next, comesFromUserAction: false });
+    }
+
+    if (this.state.explorationType === ExplorationType.FLAME_GRAPH && this.updateShowSpanHeatmapFromUrl(values)) {
       this.syncSpanHeatmapFromUrl();
     }
   }

@@ -1,19 +1,14 @@
 import { t } from '@grafana/i18n';
 import { getDataSourceInstanceList } from '@grafana/plugin-compat/datasources';
-import {
-  dataLayers,
-  SceneDataLayerSet,
-  sceneGraph,
-  SceneObjectBase,
-  SceneObjectRef,
-  SceneObjectState,
-} from '@grafana/scenes';
+import { SceneDataLayerSet, sceneGraph, SceneObjectBase, SceneObjectRef, SceneObjectState } from '@grafana/scenes';
 import { DataQuery } from '@grafana/schema';
+import { entityQueryFromService } from '@shared/components/EntityAssertionsWidget/EntityAssertionsWidget';
 import { isKnowledgeGraphDataSource } from '@shared/domain/datasources';
 import { logger } from '@shared/infrastructure/tracking/logger';
 import { KG_DATASOURCE_TYPE, KG_DATASOURCE_UID } from 'src/constants';
 
 import { KgAnnotationToggle } from './KgAnnotationToggle';
+import { AnnotationOffsetLayer, ProfilingAssertionsDataLayer } from './ProfilingAssertionsDataLayer';
 
 interface KgSceneProps {
   $data: SceneDataLayerSet;
@@ -33,70 +28,62 @@ export async function isKgAnnotationsAvailable(): Promise<boolean> {
 
 function getSeverities() {
   return [
-    { value: 'critical', color: 'red', label: t('profiles.kg-annotations.severity-critical', 'Critical') },
-    { value: 'warning', color: 'yellow', label: t('profiles.kg-annotations.severity-warning', 'Warning') },
-    { value: 'info', color: 'blue', label: t('profiles.kg-annotations.severity-info', 'Info') },
+    { value: 'critical', label: t('profiles.kg-annotations.severity-critical', 'Critical') },
+    { value: 'warning', label: t('profiles.kg-annotations.severity-warning', 'Warning') },
   ];
 }
 
-function createAdvancedAnnotationLayers(entityType: string, entityName: string) {
+/** `namespace/service` is the service segment, scoped to that namespace. */
+export function advancedAnnotationQuery(entityType: string, serviceName: string) {
+  const { entityName, scope } = entityQueryFromService(serviceName);
+
+  return {
+    filterCriteria: [
+      {
+        entityType,
+        propertyMatchers: [{ name: 'name', value: entityName, op: '=' }],
+        havingAssertion: true,
+      },
+    ],
+    ...(scope ? { scopeCriteria: { nameAndValues: { namespace: [scope.namespace] } } } : {}),
+  };
+}
+
+function createAssertionLayers(query: Record<string, unknown>) {
   return getSeverities().map(
-    (s) =>
-      new dataLayers.AnnotationsDataLayer({
-        name: `Insights - ${s.label}`,
+    (severity) =>
+      new ProfilingAssertionsDataLayer({
+        key: `kg-annotations-${severity.value}`,
+        name: `Insights - ${severity.label}`,
         isEnabled: true,
         isHidden: true,
-        query: {
+        target: {
+          refId: `kgAnnotations-${severity.value}`,
           datasource: { type: KG_DATASOURCE_TYPE, uid: KG_DATASOURCE_UID },
-          enable: true,
-          iconColor: s.color,
-          name: `KG Assertions - ${s.label}`,
-          target: {
-            refId: `kgAnnotations-${s.value}`,
-            queryType: 'annotations',
-            queryMode: 'advanced',
-            severityFilter: [s.value],
-            advancedQuery: {
-              filterCriteria: [
-                {
-                  entityType,
-                  propertyMatchers: [{ name: 'name', value: entityName, op: '=' }],
-                  havingAssertion: true,
-                },
-              ],
-            },
-          } as unknown as DataQuery,
-        },
+          queryType: 'annotations',
+          severityFilter: [severity.value],
+          ...query,
+        } as unknown as DataQuery,
       })
   );
 }
 
+function createAdvancedAnnotationLayers(entityType: string, serviceName: string) {
+  return createAssertionLayers({
+    queryMode: 'advanced',
+    advancedQuery: advancedAnnotationQuery(entityType, serviceName),
+  });
+}
+
 function createFromLabelsAnnotationLayers(labels: Record<string, string>, datasourceUid: string) {
-  return getSeverities().map(
-    (s) =>
-      new dataLayers.AnnotationsDataLayer({
-        name: `Insights - ${s.label}`,
-        isEnabled: true,
-        isHidden: true,
-        query: {
-          datasource: { type: KG_DATASOURCE_TYPE, uid: KG_DATASOURCE_UID },
-          enable: true,
-          iconColor: s.color,
-          name: `KG Assertions - ${s.label}`,
-          target: {
-            refId: `kgAnnotations-${s.value}`,
-            queryType: 'annotations',
-            queryMode: 'fromLabels',
-            severityFilter: [s.value],
-            fromLabelsQuery: {
-              telemetryType: 'profile',
-              datasourceUid,
-              labels,
-            },
-          } as unknown as DataQuery,
-        },
-      })
-  );
+  return createAssertionLayers({
+    queryMode: 'fromLabels',
+    fromLabelsQuery: {
+      telemetryType: 'profile',
+      datasourceUid,
+      labels,
+    },
+  });
 }
 
 /** Exploration types where a single service is selected and annotations are relevant. */
@@ -174,17 +161,25 @@ class KgAnnotationBehavior extends SceneObjectBase<KgAnnotationBehaviorState> {
     let layers: ReturnType<typeof createAdvancedAnnotationLayers>;
 
     if (serviceName) {
-      // When we have a known service name, use the deterministic advanced query
       layers = createAdvancedAnnotationLayers(this.state.entityType, serviceName);
     } else if (datasourceUid) {
-      // Fall back to fromLabels and let KG resolve entities
       layers = createFromLabelsAnnotationLayers({ service_name: serviceName }, datasourceUid);
     } else {
       layerSet.setState({ layers: [] });
       return;
     }
 
-    layerSet.setState({ layers });
+    layerSet.setState({
+      layers: [
+        new AnnotationOffsetLayer({
+          key: 'kg-annotations-offset',
+          name: 'Insights offset',
+          isEnabled: true,
+          isHidden: true,
+        }),
+        ...layers,
+      ],
+    });
     toggle.syncLayerEnabledState();
   }
 }
