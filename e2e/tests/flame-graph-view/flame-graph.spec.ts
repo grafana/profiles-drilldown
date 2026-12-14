@@ -73,6 +73,25 @@ test.describe('Flame graph view', () => {
     );
   });
 
+  test('Call tree', async ({ exploreProfilesPage }) => {
+    await expect(exploreProfilesPage.getTopTable()).toBeVisible();
+    await exploreProfilesPage.selectLeftPaneView('Call Tree');
+
+    const callTree = exploreProfilesPage.getCallTree();
+    await expect(callTree).toBeVisible();
+
+    for (const name of ['net/http.(*conn).serve', 'net/http.serverHandler.ServeHTTP']) {
+      const row = callTree.getByRole('button', { name, exact: true });
+      await expect(row).toHaveAttribute('aria-expanded', 'false');
+      await row.click();
+      await expect(row).toHaveAttribute('aria-expanded', 'true');
+    }
+
+    await exploreProfilesPage.mouse.move(0, 0);
+
+    await expect(callTree).toHaveScreenshot({ maxDiffPixelRatio: 0.01 });
+  });
+
   test.describe('Filters', () => {
     test('Adding a filter', async ({ exploreProfilesPage }) => {
       const filter = ['vehicle', '=', 'scooter'];
