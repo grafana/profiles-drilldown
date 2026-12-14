@@ -521,7 +521,6 @@
     "kg-annotations": {
       "insights-label": "Insights",
       "severity-critical": "Critical",
-      "severity-info": "Info",
       "severity-warning": "Warning"
     }
   },
