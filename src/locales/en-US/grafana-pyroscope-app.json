@@ -387,6 +387,11 @@
       "title": "Trace {{traceId}}"
     }
   },
+  "irm": {
+    "attach": "Attach to incident",
+    "declare": "Declare incident",
+    "query-caption": "Profiles Drilldown investigation"
+  },
   "labels": {
     "compare": {
       "aria-label": "Compare",

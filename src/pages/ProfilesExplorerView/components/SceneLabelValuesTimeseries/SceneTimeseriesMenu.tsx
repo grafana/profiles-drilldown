@@ -14,6 +14,7 @@ import {
   VizPanelState,
 } from '@grafana/scenes';
 import { ScaleDistribution, ScaleDistributionConfig } from '@grafana/schema';
+import { reportInteraction as reportTrackedInteraction } from '@shared/domain/reportInteraction';
 import React, { useEffect } from 'react';
 
 import {
@@ -22,6 +23,13 @@ import {
   getPanelData,
 } from '../../domain/actions/addToDashboard';
 import { FavAction } from '../../domain/actions/FavAction';
+import {
+  ATTACH_TO_INCIDENT_COMPONENT_ID,
+  DECLARE_INCIDENT_COMPONENT_ID,
+  EventIrmAction,
+  getIrmInvestigationContext,
+  openDeclareIncident,
+} from '../../domain/actions/IrmIncidentModal';
 import { SelectAction } from '../../domain/actions/SelectAction';
 import { getExploreUrl } from '../../helpers/getExploreUrl';
 import { TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
@@ -35,6 +43,13 @@ import { SceneLabelValuesTimeseries } from './SceneLabelValuesTimeseries';
  */
 const MENU_DIVIDER_AFTER_EXEMPLARS = 'divider-after-exemplars';
 const MENU_DIVIDER_BEFORE_ACTIONS = 'divider-before-actions';
+
+function menuItemVisible(isLoading: boolean, current = false, available: boolean): boolean {
+  if (isLoading) {
+    return current;
+  }
+  return available;
+}
 const ACTIONS_IN_PANEL_MENU = new Set(['view-profiles', 'view-labels']);
 
 export function moveSelectActionsToMenu(actions: VizPanelState['headerActions'] = []) {
@@ -52,11 +67,22 @@ export function moveSelectActionsToMenu(actions: VizPanelState['headerActions'] 
   return { headerActions, selectActions };
 }
 
-interface SceneTimeseriesMenuState extends SceneObjectState {
+interface PluginMenuAvailability {
+  addToDashboard: { available: boolean; isLoading: boolean };
+  attachIncident: { available: boolean; isLoading: boolean };
+  declareIncident: { available: boolean; isLoading: boolean };
+}
+
+interface MenuItemFlags {
+  includeAddToDashboard?: boolean;
+  includeAttachIncident?: boolean;
+  includeDeclareIncident?: boolean;
+}
+
+interface SceneTimeseriesMenuState extends SceneObjectState, MenuItemFlags {
   items?: PanelMenuItem[];
   scaleType?: ScaleDistribution;
   showExemplars?: boolean; // undefined means that the Exemplars button is not shown in the menu. Otherwise, it's shown and the value is the current state of the Exemplars button.
-  includeAddToDashboard?: boolean;
   selectAction?: SelectAction;
   selectActions?: SelectAction[];
   favAction?: FavAction;
@@ -73,13 +99,49 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
   }
 
   onActivate() {
-    const includeAddToDashboard = this.state.includeAddToDashboard ?? false;
-    this.setState({ includeAddToDashboard, items: this.buildMenuItems(includeAddToDashboard) });
+    const flags = {
+      includeAddToDashboard: this.state.includeAddToDashboard ?? false,
+      includeAttachIncident: this.state.includeAttachIncident ?? false,
+      includeDeclareIncident: this.state.includeDeclareIncident ?? false,
+    };
+    this.setState({ ...flags, items: this.buildMenuItems(flags) });
   }
 
-  buildMenuItems(includeAddOverride?: boolean): PanelMenuItem[] {
+  syncPluginMenuItems({ addToDashboard, attachIncident, declareIncident }: PluginMenuAvailability) {
+    const flags = {
+      includeAddToDashboard: menuItemVisible(
+        addToDashboard.isLoading,
+        this.state.includeAddToDashboard,
+        addToDashboard.available
+      ),
+      includeAttachIncident: menuItemVisible(
+        attachIncident.isLoading,
+        this.state.includeAttachIncident,
+        attachIncident.available
+      ),
+      includeDeclareIncident: menuItemVisible(
+        declareIncident.isLoading,
+        this.state.includeDeclareIncident,
+        declareIncident.available
+      ),
+    };
+
+    if (
+      this.state.includeAddToDashboard === flags.includeAddToDashboard &&
+      this.state.includeAttachIncident === flags.includeAttachIncident &&
+      this.state.includeDeclareIncident === flags.includeDeclareIncident
+    ) {
+      return;
+    }
+
+    this.setState({ ...flags, items: this.buildMenuItems(flags) });
+  }
+
+  buildMenuItems(overrides?: MenuItemFlags): PanelMenuItem[] {
     const { scaleType, showExemplars } = this.state;
-    const includeAddToDashboard = includeAddOverride ?? this.state.includeAddToDashboard ?? false;
+    const includeAddToDashboard = overrides?.includeAddToDashboard ?? this.state.includeAddToDashboard ?? false;
+    const includeAttachIncident = overrides?.includeAttachIncident ?? this.state.includeAttachIncident ?? false;
+    const includeDeclareIncident = overrides?.includeDeclareIncident ?? this.state.includeDeclareIncident ?? false;
 
     const scaleTypes = [
       {
@@ -118,6 +180,21 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
         iconClassName: 'apps',
         text: t('timeseries.menu.add-to-dashboard', 'Add to dashboard'),
         onClick: () => this.onClickAddToDashboard(),
+      });
+    }
+
+    if (includeAttachIncident) {
+      menuItems.push({
+        iconClassName: 'fire',
+        text: t('irm.attach', 'Attach to incident'),
+        onClick: () => this.onClickAttach(),
+      });
+    }
+    if (includeDeclareIncident) {
+      menuItems.push({
+        iconClassName: 'fire',
+        text: t('irm.declare', 'Declare incident'),
+        onClick: () => this.onClickDeclare(),
       });
     }
 
@@ -203,6 +280,16 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
     });
   }
 
+  private onClickAttach() {
+    reportTrackedInteraction('g_pyroscope_app_irm_attach_to_incident_clicked');
+    this.publishEvent(new EventIrmAction(getIrmInvestigationContext()), true);
+  }
+
+  private onClickDeclare() {
+    reportTrackedInteraction('g_pyroscope_app_irm_declare_incident_clicked');
+    openDeclareIncident(getIrmInvestigationContext());
+  }
+
   private onClickAddToDashboard() {
     const vizPanel = sceneGraph.findObject(this, (o) => o instanceof VizPanel);
     if (!(vizPanel instanceof VizPanel)) {
@@ -242,20 +329,27 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
   static Component({ model }: SceneComponentProps<SceneTimeseriesMenu>) {
     const { component: addToDashboardForm, isLoading: isLoadingAddToDashboardForm } =
       usePluginComponent(ADD_TO_DASHBOARD_COMPONENT_ID);
+    const { component: AttachIncidentComponent, isLoading: isLoadingAttachIncident } = usePluginComponent(
+      ATTACH_TO_INCIDENT_COMPONENT_ID
+    );
+    const { component: DeclareIncidentComponent, isLoading: isLoadingDeclareIncident } =
+      usePluginComponent(DECLARE_INCIDENT_COMPONENT_ID);
 
     useEffect(() => {
-      if (isLoadingAddToDashboardForm) {
-        return;
-      }
-      const includeAdd = Boolean(addToDashboardForm);
-      if (model.state.includeAddToDashboard === includeAdd) {
-        return;
-      }
-      model.setState({
-        includeAddToDashboard: includeAdd,
-        items: model.buildMenuItems(includeAdd),
+      model.syncPluginMenuItems({
+        addToDashboard: { isLoading: isLoadingAddToDashboardForm, available: Boolean(addToDashboardForm) },
+        attachIncident: { isLoading: isLoadingAttachIncident, available: Boolean(AttachIncidentComponent) },
+        declareIncident: { isLoading: isLoadingDeclareIncident, available: Boolean(DeclareIncidentComponent) },
       });
-    }, [model, isLoadingAddToDashboardForm, addToDashboardForm]);
+    }, [
+      model,
+      isLoadingAddToDashboardForm,
+      addToDashboardForm,
+      isLoadingAttachIncident,
+      AttachIncidentComponent,
+      isLoadingDeclareIncident,
+      DeclareIncidentComponent,
+    ]);
 
     return <VizPanelMenu.Component model={model as unknown as VizPanelMenu} />;
   }
