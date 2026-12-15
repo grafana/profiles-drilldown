@@ -2,6 +2,8 @@ import type { FlameGraph, FlameGraphDiff } from '@shared/pyroscope-api/querier/v
 import type { Series } from '@shared/pyroscope-api/types/v1/types_pb';
 import type { FlamebearerProfile } from '@shared/types/FlamebearerProfile';
 
+// Adapt RPC graphs using the legacy Pyroscope Flamebearer exporters as the reference:
+// https://github.com/grafana/pyroscope/blob/3fca37a80161bde8539121183d8439f2a8e06ac4/pkg/model/flamegraph.go#L124-L162
 export function toFlamebearer(
   graph: FlameGraph | FlameGraphDiff | undefined,
   profileTypeID: string,
@@ -26,7 +28,9 @@ export function toFlamebearer(
     metadata: { format, spyName: '', name, sampleRate: name === 'cpu' ? 1e9 : 100, units },
   } satisfies FlamebearerProfile;
 }
-// Match the legacy render handler's timeline resolution and interval rounding.
+
+// Match the legacy render handler's timeline resolution and interval rounding:
+// https://github.com/grafana/pyroscope/blob/3fca37a80161bde8539121183d8439f2a8e06ac4/pkg/querier/timeline/calculator.go#L14-L129
 const intervals = [
   [17.5, 15],
   [25, 20],
@@ -52,6 +56,8 @@ export function timelineStep(start: bigint, end: bigint) {
   return intervals.find(([limit]) => seconds <= limit)?.[1] ?? (seconds < 3628800 ? 2592000 : 31536000);
 }
 
+// Match the legacy timeline's bucket alignment and zero backfill:
+// https://github.com/grafana/pyroscope/blob/3fca37a80161bde8539121183d8439f2a8e06ac4/pkg/querier/timeline/timeline.go#L10-L67
 export function toTimeline(series: Series[], start: bigint, end: bigint, step: number) {
   const bucket = (timestamp: bigint) => Math.trunc(Number(timestamp) / (step * 1000));
   const first = bucket(start);
