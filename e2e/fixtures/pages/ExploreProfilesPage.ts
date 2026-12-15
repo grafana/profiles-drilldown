@@ -114,7 +114,7 @@ export class ExploreProfilesPage extends PyroscopePage {
   }
 
   get recordingRulesModalFunctionName() {
-    return this.getByLabel('Function name', { type: 'input' });
+    return this.getByLabel('Function name', { exact: true });
   }
 
   async fillRecordingRuleForm(options: { metricName?: string; functionName?: string }) {
