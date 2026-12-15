@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "プロファイルデータをエクスポート",
-    "error-flamegraph-com": "flamegraph.comへのエクスポートに失敗しました！",
     "error-gcx-copy": "gcxコマンドをクリップボードにコピーできませんでした。",
     "error-loading-profile": "Flamebearerプロファイルデータの読み込み中にエラーが発生しました！",
     "error-png": "pngへのエクスポートに失敗しました！",

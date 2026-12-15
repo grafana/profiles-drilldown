@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Profil verilerini dışa aktar",
-    "error-flamegraph-com": "flamegraph.com'a dışa aktarılamadı.",
     "error-gcx-copy": "gcx komutu panoya kopyalanamadı!",
     "error-loading-profile": "Flamebearer profil verileri yüklenirken hata oluştu.",
     "error-png": "png biçiminde dışa aktarılamadı.",
