@@ -1,3 +1,4 @@
+/// <reference path="./.config/types/webpack-plugins.d.ts" />
 // webpack.config.ts
 import * as path from 'path';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
@@ -81,6 +82,12 @@ const config = async (env: Env): Promise<Configuration> => {
       ),
     ],
   });
+
+  // CHOKIDAR_USEPOLLING leaves chokidar's interval undefined and crashes the dev watcher on Node 22+.
+  if (env.development && /^(1|true)$/i.test(process.env.CHOKIDAR_USEPOLLING ?? '')) {
+    const poll = Number(process.env.CHOKIDAR_INTERVAL);
+    finalConfig.watchOptions = { ...finalConfig.watchOptions, poll: poll > 0 ? poll : 100 };
+  }
 
   return finalConfig;
 };
