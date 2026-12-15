@@ -10,9 +10,6 @@ jest.mock('compression-streams-polyfill', () => ({}));
 jest.mock('../../../infrastructure/PprofApiClient', () => ({ PprofApiClient: jest.fn() }));
 jest.mock('../../../../../domain/copyGcxCommandToClipboard');
 jest.mock('@shared/domain/url-params/useMaxNodesFromUrl', () => ({ useMaxNodesFromUrl: () => [5000] }));
-jest.mock('@shared/infrastructure/settings/useFetchPluginSettings', () => ({
-  useFetchPluginSettings: () => ({ settings: {} }),
-}));
 jest.mock('@shared/domain/useIsFlameGraphCanvasPresent', () => ({ useIsFlameGraphCanvasPresent: () => false }));
 
 type Selectors = { profileIdSelector?: string; spanSelector?: string };

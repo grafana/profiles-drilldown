@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Экспорт данных профиля",
-    "error-flamegraph-com": "Ошибка экспорта на flamegraph.com",
     "error-gcx-copy": "Не удалось скопировать команду gcx в буфер обмена",
     "error-loading-profile": "Ошибка при загрузке данных профиля Flamebearer",
     "error-png": "Ошибка экспорта в PNG",

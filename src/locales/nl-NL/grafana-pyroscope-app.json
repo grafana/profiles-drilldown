@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Profielgegevens exporteren",
-    "error-flamegraph-com": "Kan niet exporteren naar flamegraph.com!",
     "error-gcx-copy": "Kan gcx-opdracht niet naar het klembord kopiëren.",
     "error-loading-profile": "Er is een fout opgetreden bij het laden van flamebearer-profielgegevens!",
     "error-png": "Kan niet exporteren naar png!",
