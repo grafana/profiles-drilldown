@@ -73,7 +73,8 @@ export class ProfilingAssertionsDataLayer extends SceneDataLayerBase<ProfilingAs
           return;
         }
 
-        const frames = data.series ?? [];
+        // getRunRequest moves frames tagged as annotations out of series.
+        const frames = data.series?.length ? data.series : data.annotations ?? [];
         if (data.state === LoadingState.Error && frames.length === 0) {
           logger.debug('Knowledge Graph assertion query failed', data.errors);
           this.publishResults(emptyAnnotations(timeRange));

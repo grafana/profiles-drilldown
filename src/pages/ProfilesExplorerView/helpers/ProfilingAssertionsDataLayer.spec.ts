@@ -159,6 +159,17 @@ describe('ProfilingAssertionsDataLayer', () => {
     ]);
   });
 
+  it('reads assertion frames from annotations when series is empty', async () => {
+    const { results, layer } = await activateLayer();
+
+    results.next({
+      ...panel(LoadingState.Done),
+      annotations: [assertionFrame('CPU:USAGE::Saturation', 10, 20, 'critical')],
+    });
+
+    expect(fieldValues(layer.state.data?.series[0], 'text')).toEqual(['CPU:USAGE::Saturation']);
+  });
+
   it('publishes no annotations when the frames have no matching assertions', async () => {
     const { results, layer, timeRange } = await activateLayer();
 
