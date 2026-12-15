@@ -1,4 +1,4 @@
-import { getAppPluginVersion, reportInteraction as grafanaReportInteraction } from '@grafana/runtime';
+import { config, getAppPluginVersion, reportInteraction as grafanaReportInteraction } from '@grafana/runtime';
 import { ScaleDistribution } from '@grafana/schema';
 import { logger } from '@shared/infrastructure/tracking/logger';
 import { ActionType } from 'xstate';
@@ -129,8 +129,14 @@ export async function reportInteraction<E extends keyof Interactions, P extends 
 ) {
   try {
     const meta = await getMetaProperties();
-    grafanaReportInteraction(interactionName, { props, meta });
+    reportFlatInteraction(interactionName, { props, meta });
   } catch (error) {
     logger.error(error as Error, { interactionName });
   }
+}
+
+// Keep existing top-level event properties in their original RudderStack columns.
+export function reportFlatInteraction(name: string, properties?: Record<string, unknown>) {
+  const stack = /^stacks-(\d+)$/.exec(config.namespace);
+  grafanaReportInteraction(name, stack ? { ...properties, stackId: Number(stack[1]) } : properties);
 }

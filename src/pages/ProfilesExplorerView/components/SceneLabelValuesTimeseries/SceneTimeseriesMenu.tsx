@@ -1,6 +1,6 @@
 import { PanelMenuItem } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { reportInteraction, usePluginComponent } from '@grafana/runtime';
+import { usePluginComponent } from '@grafana/runtime';
 import {
   SceneComponentProps,
   SceneDataQuery,
@@ -14,6 +14,7 @@ import {
   VizPanelState,
 } from '@grafana/scenes';
 import { ScaleDistribution, ScaleDistributionConfig } from '@grafana/schema';
+import { reportFlatInteraction } from '@shared/domain/reportInteraction';
 import React, { useEffect } from 'react';
 
 import {
@@ -22,8 +23,8 @@ import {
   getPanelData,
 } from '../../domain/actions/addToDashboard';
 import { FavAction } from '../../domain/actions/FavAction';
-import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { SelectAction } from '../../domain/actions/SelectAction';
+import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { getExploreUrl } from '../../helpers/getExploreUrl';
 import { TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
 import { SceneLabelValuesTimeseries } from './SceneLabelValuesTimeseries';
@@ -176,7 +177,7 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
   private onClickToggleExemplars() {
     const newShowExemplars = !this.state.showExemplars;
 
-    reportInteraction('g_pyroscope_app_exemplars_toggled', {
+    reportFlatInteraction('g_pyroscope_app_exemplars_toggled', {
       showExemplars: newShowExemplars,
     });
 
@@ -192,7 +193,7 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
   onClickScaleOption(option: PanelMenuItem & { scaleDistribution: ScaleDistributionConfig }) {
     const { scaleDistribution, text } = option;
 
-    reportInteraction('g_pyroscope_app_timeseries_scale_changed', { scale: scaleDistribution.type });
+    reportFlatInteraction('g_pyroscope_app_timeseries_scale_changed', { scale: scaleDistribution.type });
 
     const timeseries = sceneGraph.getAncestor(this, SceneLabelValuesTimeseries);
 
@@ -213,7 +214,7 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
   }
 
   onClickExplore() {
-    reportInteraction('g_pyroscope_app_open_in_explore_clicked');
+    reportFlatInteraction('g_pyroscope_app_open_in_explore_clicked');
 
     const rawTimeRange = sceneGraph.getTimeRange(this).state.value.raw;
     const query = this.getInterpolatedQuery();

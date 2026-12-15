@@ -1,9 +1,10 @@
-import { getAppPluginVersion, reportInteraction as grafanaReportInteraction } from '@grafana/runtime';
+import { config, getAppPluginVersion, reportInteraction as grafanaReportInteraction } from '@grafana/runtime';
 
-import { reportInteraction } from '../reportInteraction';
+import { reportFlatInteraction, reportInteraction } from '../reportInteraction';
 
 jest.mock('@grafana/runtime', () => ({
   reportInteraction: jest.fn(),
+  config: { namespace: 'default' },
   getAppPluginVersion: jest.fn(),
 }));
 
@@ -13,6 +14,34 @@ describe('reportInteraction(interactionName, properties)', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     getAppPluginVersionMock.mockResolvedValue('1.0.0');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('reports the Cloud stack alongside the interaction properties', async () => {
+    jest.replaceProperty(config, 'namespace', 'stacks-12345');
+    await reportInteraction('g_pyroscope_app_export_profile', { format: 'gcx' });
+    expect(grafanaReportInteraction).toHaveBeenCalledWith(
+      'g_pyroscope_app_export_profile',
+      expect.objectContaining({ stackId: 12345, props: { format: 'gcx' } })
+    );
+  });
+
+  it('keeps existing flat properties at the top level', () => {
+    jest.replaceProperty(config, 'namespace', 'stacks-42');
+    reportFlatInteraction('g_pyroscope_app_exemplars_toggled', { showExemplars: true });
+    expect(grafanaReportInteraction).toHaveBeenCalledWith('g_pyroscope_app_exemplars_toggled', {
+      showExemplars: true,
+      stackId: 42,
+    });
+  });
+
+  it.each(['default', 'stacks-42-test', ''])('omits stack attribution for namespace "%s"', (namespace) => {
+    jest.replaceProperty(config, 'namespace', namespace);
+    reportFlatInteraction('grafana_profiles_app_load_search_visited');
+    expect(grafanaReportInteraction).toHaveBeenCalledWith('grafana_profiles_app_load_search_visited', undefined);
   });
 
   it('calls Grafana\'s reportInteraction with a new "meta" property', async () => {

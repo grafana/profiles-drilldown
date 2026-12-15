@@ -1,9 +1,10 @@
 import { AppEvents } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { getAppEvents, reportInteraction, usePluginComponent } from '@grafana/runtime';
+import { getAppEvents, usePluginComponent } from '@grafana/runtime';
 import { SceneComponentProps, SceneObjectBase, SceneObjectState } from '@grafana/scenes';
 import { DataQuery } from '@grafana/schema';
 import { ToolbarButton } from '@grafana/ui';
+import { reportFlatInteraction } from '@shared/domain/reportInteraction';
 import { useFlagQueryLibrary } from '@shared/infrastructure/featureFlags/featureFlags';
 import React, { useCallback, useMemo } from 'react';
 
@@ -100,7 +101,7 @@ export class LoadSearchScene extends SceneObjectBase<LoadSearchSceneState> {
         const queryStr = pyroscopeQuery.query ?? '';
         const dsUid = query.datasource?.uid ?? '';
         applySavedSearchToScene(model, queryStr, dsUid);
-        reportInteraction('grafana_profiles_app_load_search_saved_query_loaded');
+        reportFlatInteraction('grafana_profiles_app_load_search_saved_query_loaded');
       },
       [model]
     );
