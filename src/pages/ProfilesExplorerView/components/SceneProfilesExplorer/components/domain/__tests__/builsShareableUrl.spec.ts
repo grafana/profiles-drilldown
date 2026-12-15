@@ -9,6 +9,23 @@ jest.mock('@shared/infrastructure/tracking/logger', () => ({
   },
 }));
 
+// `@grafana/data` ships `dateMath` as a frozen object whose `toDateTime` is a
+// non-configurable getter, so it cannot be spied on directly. Mock the module
+// and route `toDateTime` through a jest mock that keeps the real behaviour by
+// default, so individual tests can force it to throw.
+jest.mock('@grafana/data', () => {
+  const actual = jest.requireActual('@grafana/data');
+  return {
+    ...actual,
+    dateMath: {
+      ...actual.dateMath,
+      toDateTime: jest.fn(),
+    },
+  };
+});
+
+const realToDateTime = jest.requireActual('@grafana/data').dateMath.toDateTime;
+
 const BASE_URL = 'http://localhost:3000/a/grafana-pyroscope-app/profiles-explorer?explorationType=diff-flame-graph';
 
 describe('builsShareableUrl()', () => {
@@ -18,6 +35,8 @@ describe('builsShareableUrl()', () => {
     // Grafana's dateMath() uses Moment under the hood, which in turns, uses Date.now()
     // see https://github.com/grafana/grafana/blob/main/packages/grafana-data/src/datetime/datemath.ts
     Date.now = () => 1729252333247;
+    // `resetMocks` clears the implementation before each test, so restore the real one.
+    (dateMath.toDateTime as jest.Mock).mockImplementation(realToDateTime);
   });
 
   afterEach(() => {
@@ -73,7 +92,7 @@ describe('builsShareableUrl()', () => {
 
     it('logs errors from builsShareableUrl() without throwing or alerting', () => {
       setWindowLocation(new URL(BASE_URL));
-      jest.spyOn(dateMath, 'toDateTime').mockImplementation(() => {
+      (dateMath.toDateTime as jest.Mock).mockImplementation(() => {
         throw new Error('malformed time');
       });
 
