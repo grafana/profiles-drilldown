@@ -74,4 +74,5 @@ Events (e.g. `EventViewServiceProfiles`, `EventViewServiceLabels`, `EventViewSer
 
 - **Share exploration**: Copy link with full URL state (see Share in header).
 - **Open in Explore**: From relevant actions, jump to Grafana Explore with Pyroscope context where supported.
+- **Attach to incident / Declare incident**: Time series panel menus, when Grafana IRM exposes the attach and declare components. Attach opens IRM's form in place. Declare opens IRM's declare form with the current investigation URL and an absolute time range.
 - **Open in Profiles Drilldown** (inbound): Other surfaces use the exposed link or extension to pass users into this app with context (see `src/links.ts`).

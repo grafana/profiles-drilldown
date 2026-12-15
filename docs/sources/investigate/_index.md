@@ -170,6 +170,14 @@ You can save a time series visualization from Profiles Drilldown to a Grafana da
 1. Select **Add to dashboard**.
 1. Choose an existing dashboard or create a new one, then save.
 
+### Work with incidents
+
+Time series panel menus include **Attach to incident** and **Declare incident** when Grafana IRM is installed and enabled on the same Grafana instance.
+
+To add the current investigation to an incident, open a time series panel menu and select **Attach to incident**. Choose the incident, review the caption, and submit the form.
+To start a new incident, select **Declare incident**. Grafana IRM opens the declare form with this investigation attached.
+Links preserve the investigation's time range. Opening either form doesn't create or update an incident until you submit it.
+
 ### Save and reuse searches
 
 When you apply filters, you can save the current search and return to it later. A saved search captures the data source, profile type, and filters.

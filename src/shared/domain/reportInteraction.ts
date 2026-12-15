@@ -74,6 +74,8 @@ export type Interactions = {
     hideNoData: 'on' | 'off';
   };
   g_pyroscope_app_include_action_clicked: {};
+  g_pyroscope_app_irm_attach_to_incident_clicked: {};
+  g_pyroscope_app_irm_declare_incident_clicked: {};
   g_pyroscope_app_layout_changed: {
     layout: LayoutType;
   };

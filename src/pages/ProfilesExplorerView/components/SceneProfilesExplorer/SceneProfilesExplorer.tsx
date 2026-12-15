@@ -36,6 +36,7 @@ import { SceneExploreServiceLabels } from '../../components/SceneExploreServiceL
 import { SceneExploreServiceProfileTypes } from '../../components/SceneExploreServiceProfileTypes/SceneExploreServiceProfileTypes';
 import { EventOpenAddToDashboard, type PanelDataRequestPayload } from '../../domain/actions/addToDashboard';
 import { AddToDashboardModal } from '../../domain/actions/AddToDashboardModal';
+import { EventIrmAction, IrmIncidentModal, type IrmInvestigationContext } from '../../domain/actions/IrmIncidentModal';
 import { getDefaultTimeRange } from '../../domain/buildTimeRange';
 import { EventViewDiffFlameGraph } from '../../domain/events/EventViewDiffFlameGraph';
 import { EventViewServiceFlameGraph } from '../../domain/events/EventViewServiceFlameGraph';
@@ -79,6 +80,7 @@ export interface SceneProfilesExplorerState extends Partial<EmbeddedSceneState> 
   initialDS?: string;
   isAddToDashboardModalOpen?: boolean;
   addToDashboardPanelData?: PanelDataRequestPayload;
+  irmAction?: IrmInvestigationContext;
   showSpanHeatmap: boolean;
   tempoDataSourceUid?: string;
 }
@@ -418,6 +420,10 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
       this.openAddToDashboardModal(event.payload.panelData);
     });
 
+    const irmSub = this.subscribeToEvent(EventIrmAction, (event) => {
+      this.openIrmAction(event.payload);
+    });
+
     return {
       unsubscribe() {
         diffFlameGraphSub.unsubscribe();
@@ -427,6 +433,7 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
         removeSpanSelectorSub.unsubscribe();
         removeProfileIdSelectorSub.unsubscribe();
         addToDashboardSub.unsubscribe();
+        irmSub.unsubscribe();
       },
     };
   }
@@ -444,6 +451,14 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
       isAddToDashboardModalOpen: false,
       addToDashboardPanelData: undefined,
     });
+  }
+
+  public openIrmAction(action: IrmInvestigationContext) {
+    this.setState({ irmAction: action });
+  }
+
+  public hideIrmAction() {
+    this.setState({ irmAction: undefined });
   }
 
   setExplorationType({
@@ -607,6 +622,7 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
       loadSearchScene,
       isAddToDashboardModalOpen,
       addToDashboardPanelData,
+      irmAction,
     } = model.useState();
 
     return (
@@ -649,6 +665,8 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
                 onClose={() => model.closeAddToDashboardModal()}
               />
             )}
+
+            {irmAction && <IrmIncidentModal data={irmAction} onDismiss={() => model.hideIrmAction()} />}
           </GitHubContextProvider>
         </FunctionVersionProvider>
       </DataSourceUidProvider>

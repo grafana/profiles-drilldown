@@ -1,5 +1,6 @@
 import { sceneGraph } from '@grafana/scenes';
 
+import { EventIrmAction, type IrmInvestigationContext } from '../../../domain/actions/IrmIncidentModal';
 import { SceneExploreServiceFlameGraph } from '../../SceneExploreServiceFlameGraph/SceneExploreServiceFlameGraph';
 import { ExplorationType, SceneProfilesExplorer } from '../SceneProfilesExplorer';
 
@@ -49,5 +50,23 @@ describe('SceneProfilesExplorer', () => {
     expect(syncSpanHeatmapFromUrl).toHaveBeenCalledWith(true);
     expect(setExplorationType).not.toHaveBeenCalled();
     expect(explorer.state.body).toBe(buildBodyScene);
+  });
+
+  it('opens and clears an IRM action from the panel menu event', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
+    const subscription = explorer.subscribeToEvents();
+    const context: IrmInvestigationContext = {
+      url: 'https://grafana.example/investigation?from=1&to=2',
+      caption: 'Profiles Drilldown investigation',
+    };
+
+    explorer.publishEvent(new EventIrmAction(context), true);
+
+    expect(explorer.state.irmAction).toEqual(context);
+
+    explorer.hideIrmAction();
+
+    expect(explorer.state.irmAction).toBeUndefined();
+    subscription.unsubscribe();
   });
 });
