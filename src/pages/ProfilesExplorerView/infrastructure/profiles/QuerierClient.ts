@@ -18,7 +18,7 @@ export function profileRequest(query: string, timeRange: TimeRange, maxNodes: nu
     labelSelector: labelsSelector,
     start: BigInt(timeRange.from.unix() * 1000),
     end: BigInt(timeRange.to.unix() * 1000),
-    ...(maxNodes != null && { maxNodes: BigInt(maxNodes) }),
+    ...(maxNodes == null ? {} : { maxNodes: BigInt(maxNodes) }),
   };
 }
 
