@@ -34,12 +34,6 @@ export function useUISettingsView() {
           maxNodes: Number(event.target.value),
         }));
       },
-      toggleEnableFlameGraphDotComExport() {
-        setCurrentSettings((s) => ({
-          ...s,
-          enableFlameGraphDotComExport: !s.enableFlameGraphDotComExport,
-        }));
-      },
       toggleEnableFunctionDetails() {
         setCurrentSettings((s) => ({
           ...s,

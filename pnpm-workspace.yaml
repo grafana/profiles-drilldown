@@ -27,7 +27,7 @@ overrides:
   undici-types: '>=6.28.0'
   i18next: ~26.4.0
   moment: ^2.31.0
-  dompurify: ~3.5.0
+  dompurify: 3.5.1
   '@opentelemetry/core': '>=2.10.0'
   js-cookie: '>=3.0.8'
   serialize-javascript: ~7.1.0

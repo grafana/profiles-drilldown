@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Esporta dati di profilo",
-    "error-flamegraph-com": "Impossibile esportare su flamegraph.com!",
     "error-gcx-copy": "Impossibile copiare il comando gcx negli appunti!",
     "error-loading-profile": "Errore durante il caricamento dei dati del profilo Flamebearer!",
     "error-png": "Impossibile esportare in png!",
