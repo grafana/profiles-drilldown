@@ -1,6 +1,7 @@
-import { sceneGraph, SplitLayout } from '@grafana/scenes';
+import { sceneGraph, SceneQueryRunner, SplitLayout } from '@grafana/scenes';
 
 import { ServiceNameVariable } from '../../../domain/variables/ServiceNameVariable/ServiceNameVariable';
+import { PYROSCOPE_DATA_SOURCE } from '../../../infrastructure/pyroscope-data-sources';
 import { SceneExploreAllServices } from '../../SceneExploreAllServices/SceneExploreAllServices';
 import { SceneExploreFavorites } from '../../SceneExploreFavorites/SceneExploreFavorites';
 import { SceneExploreServiceFlameGraph } from '../../SceneExploreServiceFlameGraph/SceneExploreServiceFlameGraph';
@@ -35,6 +36,14 @@ jest.mock('@shared/infrastructure/featureFlags/featureFlags', () => ({
 }));
 
 describe('SceneProfilesExplorer', () => {
+  it('identifies Drilldown on Pyroscope queries but not linked Tempo queries', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
+    const profiles = new SceneQueryRunner({ datasource: PYROSCOPE_DATA_SOURCE, queries: [] });
+    const tempo = new SceneQueryRunner({ datasource: { type: 'tempo', uid: 'traces' }, queries: [] });
+    expect(explorer.enrichDataRequest(profiles)?.headers).toEqual({ 'X-Grafana-Caller-Id': 'profiles-drilldown' });
+    expect(explorer.enrichDataRequest(tempo)).toBeNull();
+  });
+
   it('syncs span heatmap URL state without rebuilding the flame graph scene', () => {
     const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
     const buildBodyScene = explorer.buildBodyScene(ExplorationType.FLAME_GRAPH);

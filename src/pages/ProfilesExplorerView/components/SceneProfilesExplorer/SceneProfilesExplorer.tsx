@@ -3,6 +3,7 @@ import { AdHocVariableFilter, GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { locationService } from '@grafana/runtime';
 import {
+  DataRequestEnricher,
   EmbeddedSceneState,
   SceneComponentProps,
   sceneGraph,
@@ -10,6 +11,7 @@ import {
   SceneObjectBase,
   SceneObjectUrlSyncConfig,
   SceneObjectUrlValues,
+  SceneQueryRunner,
   SceneRefreshPicker,
   SceneTimePicker,
   SceneTimeRange,
@@ -52,6 +54,7 @@ import { SpanSelectorVariable } from '../../domain/variables/SpanSelectorVariabl
 import { getKgSceneProps } from '../../helpers/kgAnnotations';
 import { FavoritesDataSource } from '../../infrastructure/favorites/FavoritesDataSource';
 import { LabelsDataSource } from '../../infrastructure/labels/LabelsDataSource';
+import { DRILLDOWN_HEADERS, PYROSCOPE_DATA_SOURCE } from '../../infrastructure/pyroscope-data-sources';
 import { SeriesDataSource } from '../../infrastructure/series/SeriesDataSource';
 import { SceneLayoutSwitcher } from '../SceneByVariableRepeaterGrid/components/SceneLayoutSwitcher';
 import { SceneNoDataSwitcher } from '../SceneByVariableRepeaterGrid/components/SceneNoDataSwitcher';
@@ -92,7 +95,14 @@ export enum ExplorationType {
   FAVORITES = 'favorites',
 }
 
-export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorerState> {
+export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorerState> implements DataRequestEnricher {
+  enrichDataRequest(source: SceneObject) {
+    if (source instanceof SceneQueryRunner && source.state.datasource?.type === PYROSCOPE_DATA_SOURCE.type) {
+      return { headers: { ...DRILLDOWN_HEADERS } };
+    }
+    return null;
+  }
+
   static get EXPLORATION_TYPE_OPTIONS() {
     return [
       {
