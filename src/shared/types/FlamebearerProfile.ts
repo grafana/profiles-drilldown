@@ -17,6 +17,7 @@ export type FlamebearerProfile = {
     query?: string;
     sampleRate: number;
     spyName:
+      | ''
       | 'dotnetspy'
       | 'ebpfspy'
       | 'gospy'
