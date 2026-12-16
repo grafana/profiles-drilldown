@@ -12,8 +12,8 @@ const getAppPluginVersionMock = jest.mocked(getAppPluginVersion);
 
 describe('reportInteraction(interactionName, properties)', () => {
   beforeEach(() => {
-    jest.resetAllMocks();
-    getAppPluginVersionMock.mockResolvedValue('1.0.0');
+    jest.mocked(grafanaReportInteraction).mockClear();
+    getAppPluginVersionMock.mockReset().mockResolvedValue('1.0.0');
   });
 
   afterEach(() => {
