@@ -3,8 +3,7 @@ import { ControlsLabel, SceneDataLayerSet, SceneObjectBase, SceneObjectRef, Scen
 import { InlineSwitch } from '@grafana/ui';
 import React from 'react';
 
-export const KG_INSIGHTS_DESCRIPTION =
-  'Overlay health states (critical, warning, info) from the Knowledge Graph on timeseries panels';
+export const KG_INSIGHTS_DESCRIPTION = 'Show OOM and high CPU assertions on the service time series';
 
 export interface KgAnnotationToggleState extends SceneObjectState {
   isEnabled: boolean;

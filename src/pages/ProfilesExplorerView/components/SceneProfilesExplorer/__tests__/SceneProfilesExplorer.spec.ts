@@ -55,6 +55,34 @@ describe('SceneProfilesExplorer', () => {
     expect(explorer.state.body).toBe(buildBodyScene);
   });
 
+  it('opens the embedded flame graph without leaving the selected service view', () => {
+    const explorer = new SceneProfilesExplorer({
+      initialDS: 'test-ds-uid',
+      initialFilters: [{ key: 'service_name', operator: '=', value: 'checkout' }],
+    });
+    const setExplorationType = jest.spyOn(explorer, 'setExplorationType').mockImplementation(({ type }) => {
+      explorer.setState({
+        explorationType: type,
+        body: (explorer.state.body ?? {}) as NonNullable<SceneProfilesExplorer['state']['body']>,
+      });
+    });
+
+    explorer.updateFromUrl({});
+    explorer.updateFromUrl({ explorationType: ExplorationType.FLAME_GRAPH });
+    explorer.updateFromUrl({ showSpanHeatmap: 'false' });
+
+    expect(setExplorationType).toHaveBeenCalledTimes(2);
+    expect(setExplorationType).toHaveBeenNthCalledWith(1, {
+      type: ExplorationType.LABELS,
+      comesFromUserAction: false,
+    });
+    expect(setExplorationType).toHaveBeenNthCalledWith(2, {
+      type: ExplorationType.FLAME_GRAPH,
+      comesFromUserAction: false,
+    });
+    expect(explorer.state.explorationType).toBe(ExplorationType.FLAME_GRAPH);
+  });
+
   it('keeps the Favorites exploration type in standalone Drilldown', () => {
     const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
 
