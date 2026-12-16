@@ -134,7 +134,6 @@
     "ts-node": "10.9.2",
     "typescript": "5.6.2",
     "webpack": "5.109.2",
-    "webpack-livereload-plugin": "3.0.2",
     "ws": "^8.13.0"
   },
   "engines": {

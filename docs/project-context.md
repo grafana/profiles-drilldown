@@ -70,7 +70,7 @@ Paths the agent should check when validating documentation claims against code.
 ## Subsystem knowledge
 
 - **`AGENTS.md`** (repo root) — primary entry point: doc map, code anchors, Scenes patterns, expected-vs-bug guidance, security rules.
-- **`.config/AGENTS/instructions.md`** — plugin tooling only (webpack, `plugin.json`, E2E); do not modify `.config`.
+- **`.config/AGENTS/instructions.md`** — plugin tooling only (Rspack, `plugin.json`, E2E); do not modify `.config`.
 - **`docs/project-intent.md`** — philosophy and scope, for tradeoff/scope decisions.
 - **`docs/application-structure.md`** — user journeys, views, exploration types, URL behavior; read when changing UI or URL state.
 - **`docs/CODE-ARCHITECTURE.md`** and **`docs/GRAFANA-CROSS-DEVELOPMENT.md`** — code layout and cross-repo development.

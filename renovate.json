@@ -64,28 +64,24 @@
       ]
     },
     {
-      "description": "Group webpack, CLI, loaders, and webpack plugins",
-      "groupName": "Webpack",
+      "description": "Group Rspack and its build-time dependencies",
+      "groupName": "Rspack",
       "matchPackageNames": [
-        "webpack",
-        "webpack-cli",
-        "copy-webpack-plugin",
-        "css-loader",
-        "style-loader",
-        "sass-loader",
-        "imports-loader",
-        "terser-webpack-plugin",
-        "fork-ts-checker-webpack-plugin",
+        "@rspack/cli",
+        "@rspack/core",
+        "diagnostics-webpack-plugin",
         "replace-in-file-webpack-plugin",
-        "webpack-livereload-plugin",
-        "webpack-subresource-integrity",
-        "webpack-virtual-modules"
+        "rspack-merge",
+        "rspack-plugin-virtual-module",
+        "sass-loader",
+        "ts-checker-rspack-plugin",
+        "webpack"
       ]
     },
     {
       "description": "Group SWC toolchain",
       "groupName": "SWC",
-      "matchPackageNames": ["@swc/core", "@swc/jest", "swc-loader"]
+      "matchPackageNames": ["@swc/core", "@swc/jest"]
     },
     {
       "description": "Group Buf/protobuf codegen packages",
