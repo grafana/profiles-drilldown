@@ -1,9 +1,10 @@
 import { css } from '@emotion/css';
 import { AppEvents, GrafanaTheme2 } from '@grafana/data';
 import { t, Trans } from '@grafana/i18n';
-import { getAppEvents, reportInteraction } from '@grafana/runtime';
+import { getAppEvents } from '@grafana/runtime';
 import { SceneObject } from '@grafana/scenes';
 import { Alert, Box, Button, Field, Input, Modal, Stack, useStyles2 } from '@grafana/ui';
+import { reportFlatInteraction } from '@shared/domain/reportInteraction';
 import React, { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useCheckForExistingSearch, useSavedSearches } from './saveSearch';
@@ -29,7 +30,7 @@ export function SaveSearchModal({ dsUid, onClose, sceneRef }: Props) {
   const existingSearch = useCheckForExistingSearch(dsUid, query);
 
   useEffect(() => {
-    reportInteraction('grafana_profiles_app_save_search_visited');
+    reportFlatInteraction('grafana_profiles_app_save_search_visited');
   }, []);
 
   const handleSubmit = useCallback(
@@ -47,7 +48,7 @@ export function SaveSearchModal({ dsUid, onClose, sceneRef }: Props) {
           type: AppEvents.alertSuccess.name,
         });
 
-        reportInteraction('grafana_profiles_app_save_search_search_saved');
+        reportFlatInteraction('grafana_profiles_app_save_search_search_saved');
 
         onClose();
       } catch {

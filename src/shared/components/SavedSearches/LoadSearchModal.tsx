@@ -1,9 +1,9 @@
 import { css } from '@emotion/css';
 import { dateTime, GrafanaTheme2 } from '@grafana/data';
 import { t, Trans } from '@grafana/i18n';
-import { reportInteraction } from '@grafana/runtime';
 import { SceneObject } from '@grafana/scenes';
 import { Box, Button, Divider, IconButton, Modal, ScrollContainer, Stack, Text, useStyles2 } from '@grafana/ui';
+import { reportFlatInteraction } from '@shared/domain/reportInteraction';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { applySavedSearchToScene, SavedSearch, useSavedSearches } from './saveSearch';
@@ -34,7 +34,7 @@ export function LoadSearchModal({ onClose, sceneRef }: Props) {
   }, [selectedSearch, searches]);
 
   useEffect(() => {
-    reportInteraction('grafana_profiles_app_load_search_visited');
+    reportFlatInteraction('grafana_profiles_app_load_search_visited');
   }, []);
 
   const formattedTime = useMemo(
@@ -44,7 +44,7 @@ export function LoadSearchModal({ onClose, sceneRef }: Props) {
 
   const onSelect = useCallback((search: SavedSearch) => {
     setSelectedSearch(search);
-    reportInteraction('grafana_profiles_app_load_search_search_toggled');
+    reportFlatInteraction('grafana_profiles_app_load_search_search_toggled');
   }, []);
 
   const onDelete = useCallback(() => {
@@ -52,7 +52,7 @@ export function LoadSearchModal({ onClose, sceneRef }: Props) {
       return;
     }
     deleteSearch(selectedSearch.uid);
-    reportInteraction('grafana_profiles_app_load_search_search_deleted');
+    reportFlatInteraction('grafana_profiles_app_load_search_search_deleted');
   }, [deleteSearch, selectedSearch]);
 
   const onSelectClick = useCallback(() => {
@@ -60,7 +60,7 @@ export function LoadSearchModal({ onClose, sceneRef }: Props) {
       return;
     }
     applySavedSearchToScene(sceneRef, selectedSearch.query, selectedSearch.dsUid);
-    reportInteraction('grafana_profiles_app_load_search_search_loaded');
+    reportFlatInteraction('grafana_profiles_app_load_search_search_loaded');
     onClose();
   }, [onClose, sceneRef, selectedSearch]);
 
