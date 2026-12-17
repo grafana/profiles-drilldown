@@ -1,6 +1,7 @@
 import { useDefaultDataSourceUid } from '@shared/infrastructure/datasource/useDefaultDataSourceUid';
 import { usePyroscopeDataSources } from '@shared/infrastructure/datasource/useSelectDefaultDataSourceUid';
 import { renderHook } from '@testing-library/react';
+import { act } from 'react';
 
 import { useFetchTenantStats } from '../../infrastructure/useFetchTenantStats';
 import { useOnboarding } from '../useOnboarding';
@@ -118,6 +119,14 @@ describe('useOnboarding()', () => {
     const { result } = renderHook(() => useOnboarding());
 
     expect(result.current.data.shouldShowOnboardingPage).toBe(true);
+  });
+
+  it('should hide the onboarding page once the modal is closed', () => {
+    const { result } = renderHook(() => useOnboarding());
+
+    act(() => result.current.actions.closeModal());
+
+    expect(result.current.data.shouldShowOnboardingPage).toBe(false);
   });
 
   it('should hide the onboarding page when the tenant has data', () => {
