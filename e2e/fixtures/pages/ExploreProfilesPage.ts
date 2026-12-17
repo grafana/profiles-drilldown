@@ -465,6 +465,14 @@ export class ExploreProfilesPage extends PyroscopePage {
     return this.getByTestId('topTable');
   }
 
+  getCallTree() {
+    return this.getByTestId('callTree');
+  }
+
+  selectLeftPaneView(view: 'Top Table' | 'Flame Graph' | 'Call Tree') {
+    return this.getByLabel(view, { exact: true }).first().click();
+  }
+
   /** Clicks the "Auto-select" button in the diff flame graph banner to set baseline/comparison ranges so the flame graph is shown. */
   clickDiffFlameGraphAutoSelect() {
     return this.getByRole('button', { name: 'Auto-select' }).click();

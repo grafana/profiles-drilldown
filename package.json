@@ -46,7 +46,7 @@
     "@grafana/data": "13.2.3",
     "@grafana/faro-core": "2.7.1",
     "@grafana/faro-web-sdk": "2.7.1",
-    "@grafana/flamegraph": "13.2.4",
+    "@grafana/flamegraph": "13.4.0",
     "@grafana/i18n": "13.2.3",
     "@grafana/llm": "1.0.9",
     "@grafana/plugin-compat": "0.9.0",
