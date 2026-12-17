@@ -1,4 +1,4 @@
-import { PanelMenuItem } from '@grafana/data';
+import { PanelMenuItem, toIconName } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { reportInteraction, usePluginComponent } from '@grafana/runtime';
 import {
@@ -21,6 +21,14 @@ import {
   EventOpenAddToDashboard,
   getPanelData,
 } from '../../domain/actions/addToDashboard';
+import {
+  buildNotebookCapture,
+  canAddToNotebook,
+  canCapturePanel,
+  EventOpenAddToNotebook,
+  getAddToNotebookLabel,
+} from '../../domain/actions/addToNotebook';
+import { useNotebookForm } from '../../domain/actions/AddToNotebookModal';
 import { FavAction } from '../../domain/actions/FavAction';
 import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { SelectAction } from '../../domain/actions/SelectAction';
@@ -58,6 +66,7 @@ interface SceneTimeseriesMenuState extends SceneObjectState {
   scaleType?: ScaleDistribution;
   showExemplars?: boolean; // undefined means that the Exemplars button is not shown in the menu. Otherwise, it's shown and the value is the current state of the Exemplars button.
   includeAddToDashboard?: boolean;
+  includeAddToNotebook?: boolean;
   selectAction?: SelectAction;
   selectActions?: SelectAction[];
   favAction?: FavAction;
@@ -119,6 +128,19 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
         iconClassName: 'apps',
         text: t('timeseries.menu.add-to-dashboard', 'Add to dashboard'),
         onClick: () => this.onClickAddToDashboard(),
+      });
+    }
+
+    if (
+      this.state.includeAddToNotebook &&
+      canAddToNotebook() &&
+      this.parent instanceof VizPanel &&
+      canCapturePanel(this.parent)
+    ) {
+      menuItems.push({
+        iconClassName: toIconName('gf-notebook') ?? 'book',
+        text: getAddToNotebookLabel(),
+        onClick: () => this.onClickAddToNotebook(),
       });
     }
 
@@ -212,6 +234,16 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
     this.publishEvent(new EventOpenAddToDashboard({ panelData: getPanelData(vizPanel) }), true);
   }
 
+  private onClickAddToNotebook() {
+    if (!this.state.includeAddToNotebook || !canAddToNotebook() || !(this.parent instanceof VizPanel)) {
+      return;
+    }
+    const capture = buildNotebookCapture(this.parent);
+    if (capture) {
+      this.publishEvent(new EventOpenAddToNotebook(capture), true);
+    }
+  }
+
   onClickExplore() {
     reportInteraction('g_pyroscope_app_open_in_explore_clicked');
 
@@ -241,6 +273,7 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
   }
 
   static Component({ model }: SceneComponentProps<SceneTimeseriesMenu>) {
+    const NotebookForm = useNotebookForm();
     const { component: addToDashboardForm, isLoading: isLoadingAddToDashboardForm } =
       usePluginComponent(ADD_TO_DASHBOARD_COMPONENT_ID);
 
@@ -257,6 +290,21 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
         items: model.buildMenuItems(includeAdd),
       });
     }, [model, isLoadingAddToDashboardForm, addToDashboardForm]);
+
+    useEffect(() => {
+      model.setState({ includeAddToNotebook: Boolean(NotebookForm) });
+      const refresh = () => model.setState({ items: model.buildMenuItems() });
+      refresh();
+      if (!NotebookForm || !(model.parent instanceof VizPanel)) {
+        return;
+      }
+      const data = model.parent.state.$data?.subscribeToState(refresh);
+      const controller = sceneGraph.getQueryController(model)?.subscribeToState(refresh);
+      return () => {
+        data?.unsubscribe();
+        controller?.unsubscribe();
+      };
+    }, [model, NotebookForm]);
 
     return <VizPanelMenu.Component model={model as unknown as VizPanelMenu} />;
   }

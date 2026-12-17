@@ -696,6 +696,7 @@
   "timeseries": {
     "menu": {
       "add-to-dashboard": "Add to dashboard",
+      "add-to-notebook": "Add to notebook",
       "exemplars": "Exemplars",
       "labels": "Labels",
       "open-in-explore": "Open in Explore",
