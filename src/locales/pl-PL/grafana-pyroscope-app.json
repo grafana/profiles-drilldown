@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Eksportuj dane profilowe",
-    "error-flamegraph-com": "Nie udało się wyeksportować do flamegraph.com",
     "error-gcx-copy": "Nie udało się skopiować polecenia gcx do schowka!",
     "error-loading-profile": "Błąd podczas wczytywania danych profilu Flamebearer",
     "error-png": "Nie udało się wyeksportować do formatu PNG",

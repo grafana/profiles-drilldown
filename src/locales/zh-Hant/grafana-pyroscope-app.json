@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "匯出設定檔資料",
-    "error-flamegraph-com": "無法匯出至 flamegraph.com！",
     "error-gcx-copy": "無法將 gcx 命令複製到剪貼簿！",
     "error-loading-profile": "載入 Flamebearer 設定檔資料時發生錯誤！",
     "error-png": "無法匯出為 PNG 檔案！",

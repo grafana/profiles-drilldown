@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS } from '@shared/infrastructure/settings/PluginSettings
 import { act, renderHook } from '@testing-library/react';
 
 import { useUISettingsView } from '../../domain/useUISettingsView';
-import plugin from './fixtures/plugin.json';
+import plugin from './fixtures/plugin-context.json';
 
 // appEvents dependency
 const appEvents = {
@@ -58,7 +58,6 @@ describe('useUISettingsView(plugin)', () => {
       actions: {
         toggleCollapsedFlamegraphs: expect.any(Function),
         updateMaxNodes: expect.any(Function),
-        toggleEnableFlameGraphDotComExport: expect.any(Function),
         toggleEnableFunctionDetails: expect.any(Function),
         toggleEnableMetricsFromProfiles: expect.any(Function),
         saveSettings: expect.any(Function),
@@ -97,23 +96,6 @@ describe('useUISettingsView(plugin)', () => {
       });
 
       expect(result.current.data.maxNodes).toBe(42);
-    });
-  });
-
-  describe('actions.toggleEnableFlameGraphDotComExport()', () => {
-    it('toggles the value of data.enableFlameGraphDotComExport', () => {
-      // @ts-expect-error
-      const { result } = renderHook(() => useUISettingsView(plugin));
-
-      const { data, actions } = result.current;
-
-      expect(data.enableFlameGraphDotComExport).toBe(DEFAULT_SETTINGS.enableFlameGraphDotComExport);
-
-      act(() => {
-        actions.toggleEnableFlameGraphDotComExport();
-      });
-
-      expect(result.current.data.enableFlameGraphDotComExport).toBe(false);
     });
   });
 
