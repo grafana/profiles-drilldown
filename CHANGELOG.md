@@ -1,5 +1,32 @@
 # Changelog
 
+## [3.3.0](https://github.com/grafana/profiles-drilldown/compare/v3.2.2...v3.3.0) (2026-12-17)
+
+
+### 🎉 Features
+
+* hide Favorites and All services in embedded Drilldown ([#1292](https://github.com/grafana/profiles-drilldown/issues/1292)) ([9b3cacd](https://github.com/grafana/profiles-drilldown/commit/9b3cacd7500fa1b0372d52b549e239f782436a68))
+
+
+### 🐛 Bug Fixes
+
+* avoid discovering test fixture as plugin manifest ([#1291](https://github.com/grafana/profiles-drilldown/issues/1291)) ([eda036e](https://github.com/grafana/profiles-drilldown/commit/eda036e35f9364a6ffe920439a2f523fd9419a04))
+* **security/medium/:** update dependency semver to v7.8.6 [security] ([#1305](https://github.com/grafana/profiles-drilldown/issues/1305)) ([3d6336d](https://github.com/grafana/profiles-drilldown/commit/3d6336d48259172d8567095a86aa79d18b4f8bc4))
+* set a webpack watch poll interval when CHOKIDAR_USEPOLLING is on ([#1300](https://github.com/grafana/profiles-drilldown/issues/1300)) ([ea44bde](https://github.com/grafana/profiles-drilldown/commit/ea44bdeeb281057ad2286d8134ff6ed636bbe17b))
+
+
+### 🤖 Continuous Integrations
+
+* migrate get-vault-secrets to v2.2.1 ([#1293](https://github.com/grafana/profiles-drilldown/issues/1293)) ([43f5c5f](https://github.com/grafana/profiles-drilldown/commit/43f5c5ff066bb78dcc958733b1b402e7d909448a))
+* re-run Assistant approval check when a review is submitted ([#1306](https://github.com/grafana/profiles-drilldown/issues/1306)) ([4ece221](https://github.com/grafana/profiles-drilldown/commit/4ece22155436e43f870c71496e54ac2b57183b62))
+
+
+### 🧹 Chore
+
+* migrate profile rendering to Connect RPCs ([#1289](https://github.com/grafana/profiles-drilldown/issues/1289)) ([9f29481](https://github.com/grafana/profiles-drilldown/commit/9f29481e577d0d4a431f5370201b3158e095c5c5))
+* remove dead flamegraph.com export code and stale render refs ([#1290](https://github.com/grafana/profiles-drilldown/issues/1290)) ([c87f97e](https://github.com/grafana/profiles-drilldown/commit/c87f97e73b9144cb0df1b666d02afcd958f6305f))
+* **tracking:** identify Drilldown as the caller on Pyroscope queries ([#1304](https://github.com/grafana/profiles-drilldown/issues/1304)) ([08ae1e5](https://github.com/grafana/profiles-drilldown/commit/08ae1e5576a2562b5b0ba8fa87d6f3eebcad27ec))
+
 ## [3.2.2](https://github.com/grafana/profiles-drilldown/compare/v3.2.1...v3.2.2) (2026-12-10)
 
 
