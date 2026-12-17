@@ -1,31 +1,38 @@
-import { BusEventWithPayload, type DateTime, rangeUtil } from '@grafana/data';
+import { BusEventWithPayload, type DateTime, FieldMatcherID, FieldType, LoadingState, rangeUtil } from '@grafana/data';
 import { t } from '@grafana/i18n';
-import { config } from '@grafana/runtime';
+import { getDataSourceSrv, hasPermission } from '@grafana/runtime';
 import { SceneDataTransformer, sceneGraph, SceneQueryRunner, type VizPanel } from '@grafana/scenes';
+import { type Panel } from '@grafana/schema';
+import { getProfileMetric, type ProfileMetricId } from '@shared/infrastructure/profile-metrics/getProfileMetric';
+import { cloneDeep, escapeRegExp } from 'lodash';
 
-import { getExploreUrl } from '../../helpers/getExploreUrl';
-import { type TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
+import { PYROSCOPE_DATA_SOURCE } from '../../infrastructure/pyroscope-data-sources';
+import { getProfileMetricLabel } from '../../infrastructure/series/helpers/getProfileMetricLabel';
 import { getPanelData } from './addToDashboard';
 
 export const ADD_TO_NOTEBOOK_COMPONENT_ID = 'grafana/add-to-notebook-form/v2';
 
 export interface NotebookCapture {
-  cells: Array<{ kind: 'markdown'; text: string }>;
-  defaultTitle: string;
+  panel: Panel;
+  capturedTimeRange: { from: string; to: string; timeZone: string; fiscalYearStartMonth?: number };
 }
 
-export interface AddToNotebookFormProps extends NotebookCapture {
+export interface AddToNotebookFormProps {
+  buildPanel: () => Panel;
+  capturedTimeRange: NotebookCapture['capturedTimeRange'];
   onClose: () => void;
-  onAdded?: (notebook: { uid: string; title: string; url: string }) => void;
 }
 
 export class EventOpenAddToNotebook extends BusEventWithPayload<NotebookCapture> {
   public static readonly type = 'open-add-to-notebook';
 }
 
+export function getAddToNotebookLabel() {
+  return t('timeseries.menu.add-to-notebook', 'Add to notebook');
+}
+
 export function canAddToNotebook(): boolean {
-  const permissions = config.bootData.user.permissions;
-  return Boolean(permissions?.['notebooks:create'] || permissions?.['notebooks:write']);
+  return hasPermission('notebooks:create') || hasPermission('notebooks:write');
 }
 
 function captureBound(raw: DateTime | string, resolved: DateTime): string {
@@ -35,55 +42,130 @@ function captureBound(raw: DateTime | string, resolved: DateTime): string {
   return (typeof raw === 'string' ? resolved : raw).toISOString();
 }
 
-export function captureNotebookContext(vizPanel: VizPanel): NotebookCapture | undefined {
-  if (
-    vizPanel.state.pluginId !== 'timeseries' ||
-    !(vizPanel.state.$data instanceof SceneDataTransformer) ||
-    !(vizPanel.state.$data.state.$data instanceof SceneQueryRunner)
-  ) {
-    return undefined;
+function getNotebookPanelData(vizPanel: VizPanel) {
+  const data = vizPanel.state.$data;
+  if (vizPanel.state.pluginId !== 'timeseries' || !(data instanceof SceneDataTransformer)) {
+    return;
   }
+
+  const { $data: runner, data: result } = data.state;
+  // The standard transforms add stats and ref IDs to the original frames. A
+  // selected profile adds a synthetic series that Pyroscope cannot replay.
+  const source = runner instanceof SceneQueryRunner ? runner.state.data : undefined;
+  if (
+    sceneGraph.getQueryController(vizPanel)?.state.isRunning ||
+    source?.state !== LoadingState.Done ||
+    result?.state !== LoadingState.Done ||
+    result.errors?.length ||
+    !result.series.some((frame) => frame.length) ||
+    result.series.length !== source.series.length ||
+    result.series.some((frame, index) => frame !== source.series[index])
+  ) {
+    return;
+  }
+
   const { panel, range } = getPanelData(vizPanel);
-  const datasourceUid = typeof panel.datasource === 'object' ? panel.datasource?.uid : undefined;
+  const { datasource } = panel;
   const target = panel.targets?.[0];
   if (
-    !datasourceUid ||
+    typeof datasource !== 'object' ||
+    datasource?.type !== PYROSCOPE_DATA_SOURCE.type ||
+    !datasource.uid ||
+    datasource.uid.startsWith('$') ||
+    getDataSourceSrv().getInstanceSettings(datasource.uid)?.type !== PYROSCOPE_DATA_SOURCE.type ||
     panel.targets?.length !== 1 ||
     target?.queryType !== 'metrics' ||
-    typeof target.refId !== 'string' ||
     typeof target.profileTypeId !== 'string' ||
+    !target.profileTypeId.trim() ||
+    target.profileTypeId.startsWith('$') ||
     typeof target.labelSelector !== 'string' ||
+    /\$\{[^}]+\}|"\$serviceName"/.test(target.labelSelector) ||
     !Array.isArray(target.groupBy) ||
-    !target.groupBy.every((label) => typeof label === 'string')
+    !target.groupBy.every((label) => typeof label === 'string' && label.trim() && !label.startsWith('$'))
   ) {
-    return undefined;
+    return;
   }
-  const query: TimeSeriesQuery & { limit?: number } = {
-    refId: target.refId,
+
+  // buildTimeSeriesQueryRunner always puts the service first. Keep the remaining
+  // matchers intact, including regexes and label values containing commas.
+  const selector = target.labelSelector.match(/^\{service_name="([^"]+)"(?:,(.*))?\}$/);
+  if (!selector) {
+    return;
+  }
+
+  const { profileTypeId, labelSelector, groupBy, limit } = target;
+  const query = {
+    refId: 'A',
+    datasource,
     queryType: 'metrics',
-    profileTypeId: target.profileTypeId,
-    labelSelector: target.labelSelector,
-    groupBy: [...target.groupBy],
-    ...(typeof target.limit === 'number' && { limit: target.limit }),
+    profileTypeId,
+    labelSelector,
+    groupBy,
+    ...(typeof limit === 'number' && { limit }),
   };
-  const capturedTimeRange = {
-    from: captureBound(range.raw.from, range.from),
-    to: captureBound(range.raw.to, range.to),
-    timeZone: sceneGraph.getTimeRange(vizPanel).getTimeZone(),
-  };
-  const context = JSON.stringify({ datasourceUid, query, capturedTimeRange }, null, 2)
-    .split('\n')
-    .map((line) => `    ${line}`)
-    .join('\n');
-  const sourceUrl = getExploreUrl(capturedTimeRange, query, datasourceUid).replace(/\(/g, '%28').replace(/\)/g, '%29');
-  const title = t('notebook.context.title', 'Profiles Drilldown query context');
-  const description = t(
-    'notebook.context.description',
-    'Context only: this is a query handoff, not a chart or captured profile. Custom transformations, exemplars, and flame graphs are not exported.'
-  );
-  const linkText = t('notebook.context.open-query', 'Open query in Explore');
+  return { panel, range, query, service: selector[1], filters: selector[2], result };
+}
+
+export function canCapturePanel(vizPanel: VizPanel) {
+  return Boolean(getNotebookPanelData(vizPanel));
+}
+
+// Pyroscope names an unlabeled series after the metric alone (e.g. "cpu").
+// Match the display name, not the raw field name shared by every group.
+function missingLabelOverride(fieldName?: string) {
+  if (!fieldName) {
+    return [];
+  }
+  return [
+    {
+      matcher: { id: FieldMatcherID.byRegexp, options: `/^${escapeRegExp(fieldName)}$/` },
+      properties: [{ id: 'displayName', value: t('query-builder.no-value', '(no value)') }],
+    },
+  ];
+}
+
+export function buildNotebookCapture(vizPanel: VizPanel): NotebookCapture | undefined {
+  const data = getNotebookPanelData(vizPanel);
+  if (!data) {
+    return;
+  }
+
+  const { panel, range, query, service, filters, result } = data;
+  const { profileTypeId, groupBy, datasource } = query;
+  const metric = getProfileMetric(profileTypeId as ProfileMetricId).description || getProfileMetricLabel(profileTypeId);
+  const title = [service, metric, ...groupBy, filters].filter(Boolean).join(' · ');
+  const timeRange = sceneGraph.getTimeRange(vizPanel);
+  const timeZone = timeRange.getTimeZone();
+
+  // Drilldown overrides reference per-frame IDs and hard-code stats for the current
+  // window. Let the notebook compute them again whenever the query runs.
+  const [series] = result.series;
+  const rate = series.meta?.custom?.rateCalculated;
+  const fieldName = series.fields.find((field) => field.type === FieldType.number)?.name;
   return {
-    defaultTitle: title,
-    cells: [{ kind: 'markdown', text: `${description}\n\n${context}\n\n[${linkText}](${sourceUrl})` }],
+    panel: cloneDeep({
+      type: 'timeseries',
+      title,
+      datasource,
+      targets: [query],
+      maxDataPoints: result.request?.maxDataPoints ?? panel.maxDataPoints,
+      fieldConfig: {
+        defaults: panel.fieldConfig?.defaults ?? {},
+        overrides: groupBy.length ? missingLabelOverride(fieldName) : [],
+      },
+      options: {
+        tooltip: panel.options?.tooltip,
+        legend: {
+          ...(typeof panel.options?.legend === 'object' && panel.options.legend),
+          calcs: [rate ? 'mean' : 'sum', 'max'],
+        },
+      },
+    }),
+    capturedTimeRange: {
+      from: captureBound(range.raw.from, range.from),
+      to: captureBound(range.raw.to, range.to),
+      fiscalYearStartMonth: timeRange.state.fiscalYearStartMonth,
+      timeZone: !timeZone || timeZone === 'browser' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone,
+    },
   };
 }

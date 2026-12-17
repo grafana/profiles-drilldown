@@ -7,6 +7,7 @@ import { AddToNotebookModal } from './AddToNotebookModal';
 
 jest.mock('@grafana/runtime', () => ({
   ...jest.requireActual('@grafana/runtime'),
+  hasPermission: (action: string) => Boolean(config.bootData.user.permissions?.[action]),
   usePluginComponent: jest.fn(),
 }));
 jest.mock('@grafana/ui', () => ({
@@ -20,8 +21,8 @@ jest.mock('@grafana/ui', () => ({
 }));
 
 const capture: NotebookCapture = {
-  cells: [{ kind: 'markdown', text: 'Context only: selected query and window' }],
-  defaultTitle: 'Profiles Drilldown query context',
+  panel: { type: 'timeseries', title: 'CPU' },
+  capturedTimeRange: { from: 'now-1h', to: 'now', timeZone: 'UTC' },
 };
 
 describe('AddToNotebookModal', () => {
@@ -44,7 +45,7 @@ describe('AddToNotebookModal', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('passes only the v2 markdown shape/title and closes on dismiss, cancel, or successful addition', () => {
+  it('passes the captured v2 panel and range and closes on dismiss, cancel, or successful addition', () => {
     let formProps: AddToNotebookFormProps | undefined;
     const Form = (props: AddToNotebookFormProps) => {
       formProps = props;
@@ -54,13 +55,12 @@ describe('AddToNotebookModal', () => {
     const onClose = jest.fn();
     render(<AddToNotebookModal capture={capture} onClose={onClose} />);
     expect(usePluginComponent).toHaveBeenCalledWith(ADD_TO_NOTEBOOK_COMPONENT_ID);
-    expect(formProps?.cells).toEqual(capture.cells);
-    expect(formProps?.defaultTitle).toBe(capture.defaultTitle);
-    expect(formProps).not.toHaveProperty('buildPanel');
-    expect(formProps).not.toHaveProperty('capturedTimeRange');
+    expect(formProps?.buildPanel()).toEqual(capture.panel);
+    expect(formProps?.capturedTimeRange).toEqual(capture.capturedTimeRange);
+    expect(formProps).not.toHaveProperty('cells');
     fireEvent.click(screen.getByText('Cancel'));
     fireEvent.click(screen.getByText('Dismiss'));
-    formProps?.onAdded?.({ uid: 'notebook-uid', title: 'Notebook', url: '/notebooks/notebook-uid' });
+    formProps?.onClose();
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 });

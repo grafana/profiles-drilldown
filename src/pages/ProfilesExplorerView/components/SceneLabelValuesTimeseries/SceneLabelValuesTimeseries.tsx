@@ -2,6 +2,7 @@ import { css, cx } from '@emotion/css';
 import { DataFrame, FieldMatcherID, LoadingState, PanelData } from '@grafana/data';
 import { config } from '@grafana/runtime';
 import {
+  behaviors,
   PanelBuilders,
   SceneComponentProps,
   SceneDataProvider,
@@ -36,8 +37,8 @@ import { buildTimeSeriesQueryRunner } from '../../infrastructure/timeseries/buil
 import { addRefId, addStats } from '../SceneByVariableRepeaterGrid/infrastructure/data-transformations';
 import {
   addExemplarTransformations,
-  HIGHLIGHTED_SERIES_REF_ID,
   getHighlightedSeriesOverrides,
+  HIGHLIGHTED_SERIES_REF_ID,
 } from '../SceneByVariableRepeaterGrid/infrastructure/exemplars-transformations';
 import { GridItemData } from '../SceneByVariableRepeaterGrid/types/GridItemData';
 import { RangeAnnotation } from '../SceneExploreDiffFlameGraph/components/SceneComparePanel/domain/RangeAnnotation';
@@ -103,6 +104,8 @@ export class SceneLabelValuesTimeseries extends SceneObjectBase<SceneLabelValues
 
     super({
       key: 'timeseries-label-values',
+      // Track this chart's requests immediately, before Grafana's delayed loading indicator.
+      $behaviors: [new behaviors.SceneQueryController()],
       item,
       headerActions: processedHeaderActions,
       displayAllValues: Boolean(displayAllValues),

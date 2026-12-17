@@ -3,6 +3,7 @@ import { AdHocVariableFilter, GrafanaTheme2 } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { locationService } from '@grafana/runtime';
 import {
+  DataRequestEnricher,
   EmbeddedSceneState,
   SceneComponentProps,
   sceneGraph,
@@ -10,6 +11,7 @@ import {
   SceneObjectBase,
   SceneObjectUrlSyncConfig,
   SceneObjectUrlValues,
+  SceneQueryRunner,
   SceneRefreshPicker,
   SceneTimePicker,
   SceneTimeRange,
@@ -22,10 +24,8 @@ import { LoadSearchScene } from '@shared/components/SavedSearches/LoadSearchScen
 import { displayError } from '@shared/domain/displayStatus';
 import { prepareHistoryEntry } from '@shared/domain/prepareHistoryEntry';
 import { reportInteraction } from '@shared/domain/reportInteraction';
-import {
-  getKgAnnotationsInPyroscopeFromOpenFeature,
-  getProfilesHeatmapFromOpenFeature,
-} from '@shared/infrastructure/featureFlags/featureFlags';
+import { DataSourceUidProvider } from '@shared/infrastructure/datasource/DataSourceUidContext';
+import { getKgAnnotationsInPyroscopeFromOpenFeature } from '@shared/infrastructure/featureFlags/featureFlags';
 import { ensureOpenFeaturePluginInitialized } from '@shared/infrastructure/featureFlags/openFeature';
 import { DomainHookReturnValue } from '@shared/types/DomainHookReturnValue';
 import { PluginHeaderToolbar } from '@shared/ui/PluginHeaderToolbar';
@@ -56,6 +56,7 @@ import { SpanSelectorVariable } from '../../domain/variables/SpanSelectorVariabl
 import { getKgSceneProps } from '../../helpers/kgAnnotations';
 import { FavoritesDataSource } from '../../infrastructure/favorites/FavoritesDataSource';
 import { LabelsDataSource } from '../../infrastructure/labels/LabelsDataSource';
+import { DRILLDOWN_HEADERS, PYROSCOPE_DATA_SOURCE } from '../../infrastructure/pyroscope-data-sources';
 import { SeriesDataSource } from '../../infrastructure/series/SeriesDataSource';
 import { SceneLayoutSwitcher } from '../SceneByVariableRepeaterGrid/components/SceneLayoutSwitcher';
 import { SceneNoDataSwitcher } from '../SceneByVariableRepeaterGrid/components/SceneNoDataSwitcher';
@@ -97,7 +98,14 @@ export enum ExplorationType {
   FAVORITES = 'favorites',
 }
 
-export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorerState> {
+export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorerState> implements DataRequestEnricher {
+  enrichDataRequest(source: SceneObject) {
+    if (source instanceof SceneQueryRunner && source.state.datasource?.type === PYROSCOPE_DATA_SOURCE.type) {
+      return { headers: { ...DRILLDOWN_HEADERS } };
+    }
+    return null;
+  }
+
   static get EXPLORATION_TYPE_OPTIONS() {
     return [
       {
@@ -146,6 +154,17 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     ];
   }
 
+  static getExplorationTypeOptions(isEmbedded = false) {
+    const options = SceneProfilesExplorer.EXPLORATION_TYPE_OPTIONS;
+    if (!isEmbedded) {
+      return options;
+    }
+
+    return options.filter(
+      (option) => option.value !== ExplorationType.ALL_SERVICES && option.value !== ExplorationType.FAVORITES
+    );
+  }
+
   /** Must not read `EXPLORATION_TYPE_OPTIONS` here — that getter calls `t()` and runs while the class body initializes (before i18n in embedded lazy chunks). */
   static DEFAULT_EXPLORATION_TYPE = ExplorationType.ALL_SERVICES;
 
@@ -153,7 +172,7 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
   private initialFilters?: AdHocVariableFilter[];
   private kgInitialized = false;
 
-  public constructor(state: Partial<SceneProfilesExplorerState>) {
+  public constructor(state: Partial<SceneProfilesExplorerState> & { initialDS: string }) {
     super({
       key: 'profiles-explorer',
       explorationType: state.initialFilters && state.initialFilters.length > 0 ? ExplorationType.LABELS : undefined,
@@ -168,7 +187,7 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
           // (because values would be empty before loading, then populated after fetched)
           // see setExplorationType() for dynamic updates
           variables: [
-            new ProfilesDataSourceVariable({ initialDS: state?.initialDS }),
+            new ProfilesDataSourceVariable({ initialDS: state.initialDS }),
             new ServiceNameVariable({ initialFilters: state?.initialFilters }),
             new ProfileMetricVariable(),
             new FiltersVariable({
@@ -221,14 +240,17 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     const clearKeyBindings = setupKeyboardShortcuts(this);
 
     if (!this.kgInitialized) {
-      this.kgInitialized = true;
-      void ensureOpenFeaturePluginInitialized().then(() => {
+      void ensureOpenFeaturePluginInitialized().then(async () => {
         if (!isActive) {
           return;
         }
 
         if (getKgAnnotationsInPyroscopeFromOpenFeature()) {
-          const kg = getKgSceneProps('Service', 'serviceName');
+          const kg = await getKgSceneProps('Service', 'serviceName');
+          if (!isActive) {
+            return;
+          }
+
           if (kg) {
             this.setState({
               $data: this.state.$data ?? kg.$data,
@@ -238,11 +260,7 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
           }
         }
 
-        // Scene constructors synchronously read feature flags. Rebuild an already-open
-        // flame graph after OpenFeature resolves so it can pick up an enabled heatmap.
-        if (getProfilesHeatmapFromOpenFeature() && this.state.explorationType === ExplorationType.FLAME_GRAPH) {
-          this.setState({ body: this.buildBodyScene(ExplorationType.FLAME_GRAPH) });
-        }
+        this.kgInitialized = true;
       });
     }
 
@@ -467,9 +485,15 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     item?: GridItemData;
     bodySceneOptions?: Record<string, any>;
   }) {
+    // Embedded Drilldown stays on the selected service: All services and Favorites are not offered there.
+    const explorationType =
+      this.state.isEmbedded && (type === ExplorationType.ALL_SERVICES || type === ExplorationType.FAVORITES)
+        ? ExplorationType.PROFILE_TYPES
+        : type;
+
     if (comesFromUserAction) {
       prepareHistoryEntry();
-      this.resetVariables(type);
+      this.resetVariables(explorationType);
 
       // Only reset diff time ranges if a panel from "All services" was
       // selected.
@@ -485,9 +509,9 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     }
 
     this.setState({
-      explorationType: type,
-      showSpanHeatmap: type === ExplorationType.FLAME_GRAPH ? this.state.showSpanHeatmap : false,
-      body: this.buildBodyScene(type, item, bodySceneOptions),
+      explorationType,
+      showSpanHeatmap: explorationType === ExplorationType.FLAME_GRAPH ? this.state.showSpanHeatmap : false,
+      body: this.buildBodyScene(explorationType, item, bodySceneOptions),
     });
   }
 
@@ -621,49 +645,54 @@ export class SceneProfilesExplorer extends SceneObjectBase<SceneProfilesExplorer
     } = model.useState();
 
     return (
-      <FunctionVersionProvider>
-        <GitHubContextProvider dataSourceUid={dataSourceUid}>
-          <PluginHeaderToolbar
-            model={model}
-            explorationType={explorationType}
-            controls={controls}
-            body={body}
-            $variables={$variables}
-            loadSearchScene={loadSearchScene}
-            onChangeExplorationType={actions.onChangeExplorationType}
-            isEmbedded={isEmbedded}
-            onCreateRecordingRule={() => {
-              setRecordingRulesModalState({ isOpen: true });
-            }}
-          />
-
-          <div className={cx(styles.body, isEmbedded && styles.embeddedBody)} data-testid="sceneBody">
-            {body && <body.Component model={body} />}
-          </div>
-
-          {recordingRulesModalState.isOpen && (
-            <SceneCreateRecordingRuleModal.Component
-              model={createRecordingRuleModal}
-              isModalOpen={recordingRulesModalState.isOpen}
-              functionName={recordingRulesModalState.functionName}
-              onDismiss={() => setRecordingRulesModalState({ isOpen: false })}
-              onCreated={() => {
-                setRecordingRulesModalState({ isOpen: false });
+      <DataSourceUidProvider uid={dataSourceUid}>
+        <FunctionVersionProvider>
+          <GitHubContextProvider>
+            <PluginHeaderToolbar
+              model={model}
+              explorationType={explorationType}
+              controls={controls}
+              body={body}
+              $variables={$variables}
+              loadSearchScene={loadSearchScene}
+              onChangeExplorationType={actions.onChangeExplorationType}
+              isEmbedded={isEmbedded}
+              onCreateRecordingRule={() => {
+                setRecordingRulesModalState({ isOpen: true });
               }}
             />
-          )}
 
-          {isAddToDashboardModalOpen && addToDashboardPanelData && (
-            <AddToDashboardModal panelData={addToDashboardPanelData} onClose={() => model.closeAddToDashboardModal()} />
-          )}
-          {notebookCapture && (
-            <AddToNotebookModal
-              capture={notebookCapture}
-              onClose={() => model.setState({ notebookCapture: undefined })}
-            />
-          )}
-        </GitHubContextProvider>
-      </FunctionVersionProvider>
+            <div className={cx(styles.body, isEmbedded && styles.embeddedBody)} data-testid="sceneBody">
+              {body && <body.Component model={body} />}
+            </div>
+
+            {recordingRulesModalState.isOpen && (
+              <SceneCreateRecordingRuleModal.Component
+                model={createRecordingRuleModal}
+                isModalOpen={recordingRulesModalState.isOpen}
+                functionName={recordingRulesModalState.functionName}
+                onDismiss={() => setRecordingRulesModalState({ isOpen: false })}
+                onCreated={() => {
+                  setRecordingRulesModalState({ isOpen: false });
+                }}
+              />
+            )}
+
+            {isAddToDashboardModalOpen && addToDashboardPanelData && (
+              <AddToDashboardModal
+                panelData={addToDashboardPanelData}
+                onClose={() => model.closeAddToDashboardModal()}
+              />
+            )}
+            {notebookCapture && (
+              <AddToNotebookModal
+                capture={notebookCapture}
+                onClose={() => model.setState({ notebookCapture: undefined })}
+              />
+            )}
+          </GitHubContextProvider>
+        </FunctionVersionProvider>
+      </DataSourceUidProvider>
     );
   }
 }

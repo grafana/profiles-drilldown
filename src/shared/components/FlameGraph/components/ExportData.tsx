@@ -7,23 +7,14 @@ import { ExportMenu } from './ExportMenu';
 
 export type ExportDataProps = {
   profile: FlamebearerProfile;
-  enableFlameGraphDotComExport?: boolean;
   onCopyGcxCommands?: () => void | Promise<void>;
 };
 
 function ExportDataComponent(props: ExportDataProps) {
-  const { profile, enableFlameGraphDotComExport, onCopyGcxCommands } = props;
+  const { profile, onCopyGcxCommands } = props;
 
   return (
-    <Dropdown
-      overlay={
-        <ExportMenu
-          profile={profile}
-          enableFlameGraphDotComExport={enableFlameGraphDotComExport}
-          onCopyGcxCommands={onCopyGcxCommands}
-        />
-      }
-    >
+    <Dropdown overlay={<ExportMenu profile={profile} onCopyGcxCommands={onCopyGcxCommands} />}>
       <Button
         icon="download-alt"
         size="sm"

@@ -1,4 +1,4 @@
-import { PanelMenuItem } from '@grafana/data';
+import { PanelMenuItem, toIconName } from '@grafana/data';
 import { t } from '@grafana/i18n';
 import { reportInteraction, usePluginComponent } from '@grafana/runtime';
 import {
@@ -21,9 +21,16 @@ import {
   EventOpenAddToDashboard,
   getPanelData,
 } from '../../domain/actions/addToDashboard';
-import { canAddToNotebook, captureNotebookContext, EventOpenAddToNotebook } from '../../domain/actions/addToNotebook';
+import {
+  buildNotebookCapture,
+  canAddToNotebook,
+  canCapturePanel,
+  EventOpenAddToNotebook,
+  getAddToNotebookLabel,
+} from '../../domain/actions/addToNotebook';
 import { useNotebookForm } from '../../domain/actions/AddToNotebookModal';
 import { FavAction } from '../../domain/actions/FavAction';
+import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { SelectAction } from '../../domain/actions/SelectAction';
 import { getExploreUrl } from '../../helpers/getExploreUrl';
 import { TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
@@ -124,18 +131,15 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
       });
     }
 
-    const notebookPanel = this.state.includeAddToNotebook
-      ? sceneGraph.findObject(this, (object) => object instanceof VizPanel)
-      : null;
     if (
       this.state.includeAddToNotebook &&
       canAddToNotebook() &&
-      notebookPanel instanceof VizPanel &&
-      captureNotebookContext(notebookPanel)
+      this.parent instanceof VizPanel &&
+      canCapturePanel(this.parent)
     ) {
       menuItems.push({
-        iconClassName: 'book',
-        text: t('notebook.context.add', 'Add query context to notebook'),
+        iconClassName: toIconName('gf-notebook') ?? 'book',
+        text: getAddToNotebookLabel(),
         onClick: () => this.onClickAddToNotebook(),
       });
     }
@@ -175,7 +179,7 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
 
   private buildFavActionItems(): PanelMenuItem[] {
     const { favAction } = this.state;
-    if (!favAction) {
+    if (!favAction || isExplorationEmbedded(this)) {
       return [];
     }
 
@@ -231,14 +235,10 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
   }
 
   private onClickAddToNotebook() {
-    if (!canAddToNotebook()) {
+    if (!this.state.includeAddToNotebook || !canAddToNotebook() || !(this.parent instanceof VizPanel)) {
       return;
     }
-    const vizPanel = sceneGraph.findObject(this, (object) => object instanceof VizPanel);
-    if (!(vizPanel instanceof VizPanel)) {
-      return;
-    }
-    const capture = captureNotebookContext(vizPanel);
+    const capture = buildNotebookCapture(this.parent);
     if (capture) {
       this.publishEvent(new EventOpenAddToNotebook(capture), true);
     }
@@ -293,7 +293,17 @@ export class SceneTimeseriesMenu extends SceneObjectBase<SceneTimeseriesMenuStat
 
     useEffect(() => {
       model.setState({ includeAddToNotebook: Boolean(NotebookForm) });
-      model.setState({ items: model.buildMenuItems() });
+      const refresh = () => model.setState({ items: model.buildMenuItems() });
+      refresh();
+      if (!NotebookForm || !(model.parent instanceof VizPanel)) {
+        return;
+      }
+      const data = model.parent.state.$data?.subscribeToState(refresh);
+      const controller = sceneGraph.getQueryController(model)?.subscribeToState(refresh);
+      return () => {
+        data?.unsubscribe();
+        controller?.unsubscribe();
+      };
     }, [model, NotebookForm]);
 
     return <VizPanelMenu.Component model={model as unknown as VizPanelMenu} />;
