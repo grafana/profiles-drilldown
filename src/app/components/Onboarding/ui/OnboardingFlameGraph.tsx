@@ -66,7 +66,7 @@ export function OnboardingFlameGraph() {
       {isLoading && <Spinner />}
 
       {profile && (
-        <div className={styles.flamegraph}>
+        <div className={styles.flamegraph} data-testid="onboarding-sample-flamegraph">
           <FlameGraph profile={profile} />
         </div>
       )}

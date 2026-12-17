@@ -37,7 +37,7 @@ export function OnboardingBanner() {
   const benefits = useBenefits();
 
   return (
-    <div className={styles.banner}>
+    <div className={styles.banner} data-testid="onboarding-banner">
       <h2 className={styles.title}>
         <Trans i18nKey="onboarding.banner.title">See this for your real services</Trans>
       </h2>

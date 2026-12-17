@@ -30,7 +30,7 @@ export function OnboardingPage() {
 
   return (
     <PluginPage pageNav={pageNav} layout={PageLayoutType.Custom}>
-      <div className={styles.page}>
+      <div className={styles.page} data-testid="onboarding-sample-view">
         {/* Nav reused from the explorer, pinned to the flame graph state (switching is disabled for now). */}
         <ExplorationTypeSelector options={explorationTypeOptions} value={FLAME_GRAPH_TYPE} onChange={() => {}} />
         <OnboardingBanner />
