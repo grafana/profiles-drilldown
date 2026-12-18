@@ -22,8 +22,8 @@ import {
   getPanelData,
 } from '../../domain/actions/addToDashboard';
 import { FavAction } from '../../domain/actions/FavAction';
-import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { SelectAction } from '../../domain/actions/SelectAction';
+import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { getExploreUrl } from '../../helpers/getExploreUrl';
 import { TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
 import { SceneLabelValuesTimeseries } from './SceneLabelValuesTimeseries';

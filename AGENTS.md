@@ -9,7 +9,7 @@
 | **`AGENTS.md`** (this file)          | **Entry point.** Pyroscope & profiling workflow, expected vs bug, Scenes patterns, security. Points to every other doc below.   |
 | **`CONTRIBUTING.md`**                | **Human contributors.** Dev setup, issues vs PRs, i18n, PR checklist, link to GenAI policy.                                     |
 | **`docs/genai.md`**                  | **AI-assisted contributions.** Disclosure, acceptable use, Profiles Drilldown-specific pitfalls.                                |
-| **`.config/AGENTS/instructions.md`** | **Plugin tooling only** — webpack, `plugin.json`, E2E, rules about `.config`.                                                   |
+| **`.config/AGENTS/instructions.md`** | **Plugin tooling only** — Rspack, `plugin.json`, E2E, rules about `.config`.                                                   |
 | **`docs/project-intent.md`**         | **Why** we built the app — philosophy, principles. Use when reasoning about tradeoffs or scope.                                 |
 | **`docs/application-structure.md`**  | **How the product is organized** — user journeys, views, exploration types, links in/out. Use when changing UI or URL behavior. |
 | **`docs/sources/`**                  | **Shipped user docs** (get started, concepts, choose a view, investigate). Use when updating customer-facing copy.              |
@@ -25,7 +25,7 @@
 | **Tiny edit** — typo, single component, rename, lint                             | This file (table + Scenes bullets if touching scenes) | project-intent, application-structure, instructions |
 | **UI / URL / views** — new exploration type, URL param, flame graph or diff view | `docs/application-structure.md`                       | project-intent unless scope changes                 |
 | **Scope or principles** — "should we add X?", new feature                        | `docs/project-intent.md`                              | application-structure unless UI changes             |
-| **Build / plugin** — plugin.json, webpack, .config, E2E                          | `.config/AGENTS/instructions.md`                      | project-intent, application-structure               |
+| **Build / plugin** — plugin.json, Rspack, .config, E2E                           | `.config/AGENTS/instructions.md`                      | project-intent, application-structure               |
 | **Shipped user docs** — get-started, concepts, structure                         | Relevant file in `docs/sources/` + `docs/README.md`   | Others unless aligning to UI                        |
 | **Bug in profiles / Pyroscope / data**                                           | This file (Pyroscope links) + code                    | application-structure only if UI or URL involved    |
 | **AI-assisted contribution** — drafting or reviewing with GenAI                  | `docs/genai.md`                                       | AGENTS.md, CONTRIBUTING.md unless filing a PR       |
