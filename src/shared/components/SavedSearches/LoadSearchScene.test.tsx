@@ -160,7 +160,7 @@ describe('LoadSearchScene', () => {
 
     fireEvent.click(screen.getByRole('button'));
 
-    expect(screen.getByText('Saved queries')).toBeInTheDocument();
+    expect(screen.queryByText('Saved queries')).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Close'));
 

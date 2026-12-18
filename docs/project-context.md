@@ -28,27 +28,27 @@ Not applicable — Profiles Drilldown is a Grafana app plugin with no Helm chart
 
 ## Code ↔ documentation mapping
 
-| Code area                                                                                 | Documentation area                                                                    |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `src/pages/ProfilesExplorerView/` (exploration shell, all views)                          | `docs/sources/choose-a-view/`, `docs/sources/investigate/`                            |
-| `SceneExploreAllServices`, `SceneExploreServiceProfileTypes`, `SceneExploreServiceLabels` | `docs/sources/choose-a-view/`, `docs/sources/concepts/`                               |
-| `SceneExploreServiceFlameGraph/SceneFlameGraph.tsx`, `SceneFunctionDetailsPanel`          | `docs/sources/investigate/flame-graph-ai.md`, `docs/sources/concepts/flame-graphs.md` |
-| `SceneExploreDiffFlameGraph` (diff view)                                                  | `docs/sources/investigate/`                                                           |
-| `src/pages/SettingsView/`                                                                 | `docs/sources/access/profile-settings.md`, `docs/sources/access/_index.md`            |
-| `SceneCreateMetricModal` / recording rules                                                | `docs/sources/create-metrics-from-profiles/`                                          |
+| Code area | Documentation area |
+| --------- | ------------------- |
+| `src/pages/ProfilesExplorerView/` (exploration shell, all views) | `docs/sources/choose-a-view/`, `docs/sources/investigate/` |
+| `SceneExploreAllServices`, `SceneExploreServiceProfileTypes`, `SceneExploreServiceLabels` | `docs/sources/choose-a-view/`, `docs/sources/concepts/` |
+| `SceneExploreServiceFlameGraph/SceneFlameGraph.tsx`, `SceneFunctionDetailsPanel` | `docs/sources/investigate/flame-graph-ai.md`, `docs/sources/concepts/flame-graphs.md` |
+| `SceneExploreDiffFlameGraph` (diff view) | `docs/sources/investigate/` |
+| `src/pages/SettingsView/` | `docs/sources/access/profile-settings.md`, `docs/sources/access/_index.md` |
+| `SceneCreateMetricModal` / recording rules | `docs/sources/create-metrics-from-profiles/` |
 
 ## Code validation paths
 
 Paths the agent should check when validating documentation claims against code.
 
-| What to validate                                                     | Where to look                                                                                                                           |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Exploration types / view names / tabs                                | `src/pages/ProfilesExplorerView/components/SceneProfilesExplorer/components/ui/ExplorationTypeSelector.tsx`, `SceneExplore*` components |
-| URL state / variables / filters                                      | `src/pages/ProfilesExplorerView/domain/`, `.../domain/variables/FiltersVariable/`                                                       |
-| Plugin metadata (id, nav, extensions, Grafana dependency, languages) | `src/plugin.json`                                                                                                                       |
-| UI strings / labels (must match docs bold UI text)                   | `src/locales/en-US/grafana-pyroscope-app.json`                                                                                          |
-| Flame graph / function details behavior                              | `src/pages/ProfilesExplorerView/components/SceneExploreServiceFlameGraph/`                                                              |
-| Shared helpers / domain logic                                        | `src/shared/`, `src/pages/ProfilesExplorerView/helpers/`                                                                                |
+| What to validate | Where to look |
+|-----------------|---------------|
+| Exploration types / view names / tabs | `src/pages/ProfilesExplorerView/components/SceneProfilesExplorer/components/ui/ExplorationTypeSelector.tsx`, `SceneExplore*` components |
+| URL state / variables / filters | `src/pages/ProfilesExplorerView/domain/`, `.../domain/variables/FiltersVariable/` |
+| Plugin metadata (id, nav, extensions, Grafana dependency, languages) | `src/plugin.json` |
+| UI strings / labels (must match docs bold UI text) | `src/locales/en-US/grafana-pyroscope-app.json` |
+| Flame graph / function details behavior | `src/pages/ProfilesExplorerView/components/SceneExploreServiceFlameGraph/` |
+| Shared helpers / domain logic | `src/shared/`, `src/pages/ProfilesExplorerView/helpers/` |
 
 ## Frontmatter and site conventions
 

@@ -26,7 +26,7 @@ export function generateUUID(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     // Safe: this UUID is used as a local identifier (DOM key, filter id, saved-search uid),
     // never for security, auth, or uniqueness across trust boundaries.
-
+    // eslint-disable-next-line sonarjs/pseudo-random
     const r = (Math.random() * 16) | 0;
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
