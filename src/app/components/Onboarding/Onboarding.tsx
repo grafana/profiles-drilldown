@@ -1,4 +1,4 @@
-import { useFlagOnboardingSampleData } from '@shared/infrastructure/featureFlags/featureFlags';
+import { useFlagPyroscopeOnboardingV2 } from '@shared/infrastructure/featureFlags/featureFlags';
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
@@ -57,12 +57,12 @@ function legacyModeElement(
 /**
  * Entry point for the onboarding experience shown when there is no profiling data to query.
  *
- * The `onboardingSampleData` feature flag selects the experience at this single seam:
+ * The `pyroscopeOnboardingV2` feature flag selects the experience at this single seam:
  * - on: the dedicated sample-data onboarding page (`ROUTES.ONBOARDING`).
  * - off (default): the legacy dismissible onboarding modal, rendered inline.
  */
 export function Onboarding({ children }: OnboardingProps) {
-  const sampleDataEnabled = useFlagOnboardingSampleData();
+  const sampleDataEnabled = useFlagPyroscopeOnboardingV2();
   const { data, actions } = useOnboarding();
   const { pathname } = useLocation();
   const isOnOnboardingPage = pathname.endsWith(ROUTES.ONBOARDING);

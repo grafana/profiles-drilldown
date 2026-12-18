@@ -421,8 +421,36 @@
     }
   },
   "onboarding": {
+    "banner": {
+      "adaptive": "<strong>Turn on Adaptive Profiling</strong> and Grafana manages how much profile data you ingest, so you never get a surprise bill for it.",
+      "decrease-latency": {
+        "description": "Find the code that slows requests down.",
+        "title": "Decrease latency"
+      },
+      "reduce-costs": {
+        "description": "Spot CPU spikes and memory leaks, then optimize the code.",
+        "title": "Reduce costs"
+      },
+      "resolve-incidents": {
+        "description": "Go from a metric, log or trace to the code behind it.",
+        "title": "Resolve incidents faster"
+      },
+      "setup": "Setup takes three steps. eBPF profiling with Alloy needs no code changes and no restarts on Kubernetes or Linux hosts.",
+      "setup-button": "Set up profiling",
+      "subtitle": "These graphs come from your metrics. Flame graphs need real profiles, which show exactly which lines of code use your CPU and memory.",
+      "title": "See this for your real services"
+    },
     "empty-loading": {
       "title": "Loading..."
+    },
+    "flamegraph": {
+      "data-source": "Data source",
+      "error": "Unable to load the sample flame graph",
+      "filters": "Filters",
+      "filters-placeholder": "Filter by label values...",
+      "profile-type": "Profile type",
+      "sample": "Sample",
+      "service": "Service"
     },
     "modal": {
       "billing": {

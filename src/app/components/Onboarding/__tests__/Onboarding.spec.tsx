@@ -1,4 +1,4 @@
-import { useFlagOnboardingSampleData } from '@shared/infrastructure/featureFlags/featureFlags';
+import { useFlagPyroscopeOnboardingV2 } from '@shared/infrastructure/featureFlags/featureFlags';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -8,7 +8,7 @@ import { Onboarding } from '../Onboarding';
 import { useOnboarding } from '../domain/useOnboarding';
 
 jest.mock('@shared/infrastructure/featureFlags/featureFlags', () => ({
-  useFlagOnboardingSampleData: jest.fn(),
+  useFlagPyroscopeOnboardingV2: jest.fn(),
 }));
 jest.mock('../domain/useOnboarding', () => ({ useOnboarding: jest.fn() }));
 jest.mock('../ui/EmptyLoadingPage', () => ({ EmptyLoadingPage: () => <div data-testid="loading-page" /> }));
@@ -17,7 +17,7 @@ jest.mock('../ui/OnboardingModalPage', () => ({
   OnboardingModalPage: () => <div data-testid="legacy-modal-page" />,
 }));
 
-const useFlagMock = jest.mocked(useFlagOnboardingSampleData);
+const useFlagMock = jest.mocked(useFlagPyroscopeOnboardingV2);
 const useOnboardingMock = jest.mocked(useOnboarding);
 
 function LocationProbe() {

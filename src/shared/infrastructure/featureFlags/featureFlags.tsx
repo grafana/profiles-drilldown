@@ -16,9 +16,10 @@ const queryLibraryKey: keyof FeatureToggles = QUERY_LIBRARY_FEATURE_FLAG_KEY;
 const kgAnnotationsInPyroscopeKey = 'kgAnnotationsInPyroscope' as keyof FeatureToggles;
 const feedbackButtonKey = 'feedbackButton' as keyof FeatureToggles;
 const visualDesignRefreshKey = 'grafana.visualDesignRefresh';
-// Internal (plugin-local) flag, not registered in Grafana's FeatureToggles registry. Gates the
-// sample-data onboarding experience; when off, the legacy onboarding modal is shown instead.
-const onboardingSampleDataKey = 'onboardingSampleData';
+// Grafana registry-backed. Gates the onboarding v2 (sample-data) experience; when off, the legacy
+// onboarding modal is shown instead. Referenced via the cast until the generated FeatureToggles
+// type ships in @grafana/data (same pattern as kgAnnotationsInPyroscope).
+const pyroscopeOnboardingV2Key = 'pyroscopeOnboardingV2' as keyof FeatureToggles;
 
 export function useFlagMetricsFromProfiles(): boolean {
   return useBooleanFlagDetails(metricsFromProfilesKey, false).value;
@@ -40,8 +41,8 @@ export function useFlagQueryLibrary(): boolean {
   return useBooleanFlagDetails(queryLibraryKey, false).value;
 }
 
-export function useFlagOnboardingSampleData(): boolean {
-  return useBooleanFlagDetails(onboardingSampleDataKey, false).value;
+export function useFlagPyroscopeOnboardingV2(): boolean {
+  return useBooleanFlagDetails(pyroscopeOnboardingV2Key, false).value;
 }
 
 export function getKgAnnotationsInPyroscopeFromOpenFeature(): boolean {
