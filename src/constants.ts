@@ -8,6 +8,7 @@ export const GRAFANA_LLM_APP_ID = 'grafana-llm-app';
 
 export enum ROUTES {
   EXPLORE = '/explore',
+  ONBOARDING = '/onboarding',
   ADHOC = '/ad-hoc',
   SETTINGS = '/settings',
   RECORDING_RULES = '/recording-rules',

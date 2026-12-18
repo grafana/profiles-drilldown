@@ -7,6 +7,7 @@ import GitHubCallback from '../pages/ProfilesExplorerView/components/SceneExplor
 import ProfilesExplorerView from '../pages/ProfilesExplorerView/ProfilesExplorerView';
 import RecordingRulesView from '../pages/RecordingRulesView/RecordingRulesView';
 import SettingsView from '../pages/SettingsView/SettingsView';
+import { OnboardingPage } from './components/Onboarding/ui/OnboardingPage';
 import { WithDataSourceUid } from './WithDataSourceUid';
 
 export function Routes() {
@@ -18,6 +19,7 @@ export function Routes() {
         <Route path={ROUTES.SETTINGS} element={<SettingsView />} />
         <Route path={ROUTES.RECORDING_RULES} element={<RecordingRulesView />} />
       </Route>
+      <Route path={ROUTES.ONBOARDING} element={<OnboardingPage />} />
       <Route path={ROUTES.GITHUB_CALLBACK} element={<GitHubCallback />} />
       {/* Default Route */}
       <Route path="/*" element={<Navigate to={`${PLUGIN_BASE_URL}${ROUTES.EXPLORE}`} replace />} />
