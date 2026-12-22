@@ -53,3 +53,10 @@ minimumReleaseAgeExclude:
   - dompurify@3.5.0
   # Renovate security update: minimatch@11.0.10
   - minimatch@11.0.10
+  - '@grafana/data@13.4.1'
+  - '@grafana/e2e-selectors@13.4.1'
+  - '@grafana/flamegraph@13.4.1'
+  - '@grafana/i18n@13.4.1'
+  - '@grafana/runtime@13.4.1'
+  - '@grafana/schema@13.4.1'
+  - '@grafana/ui@13.4.1'
