@@ -12,7 +12,7 @@ import { getPluginOpenFeatureBoolean } from './openFeature';
 const metricsFromProfilesKey = 'metricsFromProfiles' as keyof FeatureToggles;
 const grafanaAssistantInProfilesDrilldownKey = 'grafanaAssistantInProfilesDrilldown' as keyof FeatureToggles;
 export const QUERY_LIBRARY_FEATURE_FLAG_KEY = 'queryLibrary' as const;
-const queryLibraryKey: keyof FeatureToggles = QUERY_LIBRARY_FEATURE_FLAG_KEY;
+const queryLibraryKey = QUERY_LIBRARY_FEATURE_FLAG_KEY as keyof FeatureToggles;
 const kgAnnotationsInPyroscopeKey = 'kgAnnotationsInPyroscope' as keyof FeatureToggles;
 const feedbackButtonKey = 'feedbackButton' as keyof FeatureToggles;
 const visualDesignRefreshKey = 'grafana.visualDesignRefresh';
