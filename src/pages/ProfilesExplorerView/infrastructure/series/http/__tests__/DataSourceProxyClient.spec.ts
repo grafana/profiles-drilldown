@@ -20,10 +20,11 @@ describe('DataSourceProxyClient', () => {
     expect(client.baseUrl).toBe('/api/datasources/proxy/uid/pyroscope-abc');
   });
 
-  it('should send only the JSON content type by default', () => {
+  it('should identify Drilldown and send the JSON content type by default', () => {
     const client = new DataSourceProxyClient({ dataSourceUid: 'pyroscope-abc' });
 
     expect(client.defaultHeaders).toEqual({
+      'X-Grafana-Caller-Id': 'profiles-drilldown',
       'content-type': 'application/json',
     });
   });
@@ -37,7 +38,11 @@ describe('DataSourceProxyClient', () => {
     expect(fetch).toHaveBeenCalledWith(
       '/api/datasources/proxy/uid/pyroscope-abc/querier.v1.QuerierService/Series',
       expect.objectContaining({
-        headers: { 'content-type': 'application/json', accept: 'text/plain' },
+        headers: {
+          'X-Grafana-Caller-Id': 'profiles-drilldown',
+          'content-type': 'application/json',
+          accept: 'text/plain',
+        },
         signal: expect.any(AbortSignal),
       })
     );

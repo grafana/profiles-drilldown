@@ -6,6 +6,7 @@ import { reportInteraction } from '@shared/domain/reportInteraction';
 import React from 'react';
 
 import { FavAction } from '../../domain/actions/FavAction';
+import { isExplorationEmbedded } from '../../domain/isExplorationEmbedded';
 import { FiltersVariable } from '../../domain/variables/FiltersVariable/FiltersVariable';
 import { getExploreUrl } from '../../helpers/getExploreUrl';
 import { TimeSeriesQuery } from '../../infrastructure/timeseries/buildTimeSeriesQueryRunner';
@@ -51,15 +52,20 @@ export class SceneHeatmapMenu extends SceneObjectBase<SceneHeatmapMenuState> {
   static Component({ model }: SceneComponentProps<SceneHeatmapMenu>) {
     const { favAction } = model.useState();
     const { isFav } = favAction.useState();
+    const embedded = isExplorationEmbedded(model);
 
     return (
       <Menu>
-        <Menu.Item
-          label={isFav ? t('actions.fav.unfavorite', 'Unfavorite') : t('actions.fav.favorite', 'Favorite')}
-          icon={isFav ? 'favorite' : 'star'}
-          onClick={favAction.onClick}
-        />
-        <Menu.Divider />
+        {!embedded && (
+          <>
+            <Menu.Item
+              label={isFav ? t('actions.fav.unfavorite', 'Unfavorite') : t('actions.fav.favorite', 'Favorite')}
+              icon={isFav ? 'favorite' : 'star'}
+              onClick={favAction.onClick}
+            />
+            <Menu.Divider />
+          </>
+        )}
         <Menu.Item
           ariaLabel={t('heatmap.menu.open-in-explore', 'Open in Explore')}
           label={t('heatmap.menu.open-in-explore', 'Open in Explore')}

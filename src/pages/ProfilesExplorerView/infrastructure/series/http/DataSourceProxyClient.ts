@@ -4,12 +4,14 @@ import { grafanaFetch } from '@shared/infrastructure/http/grafanaFetch';
 import { HttpClient } from '@shared/infrastructure/http/HttpClient';
 import type { HttpRequestInput } from '@shared/infrastructure/types';
 
+import { DRILLDOWN_HEADERS } from '../../pyroscope-data-sources';
+
 export class DataSourceProxyClient extends HttpClient {
   dataSourceUid: string;
 
   constructor(options: { dataSourceUid: string }) {
     const { dataSourceUid } = options;
-    super(getDataSourceProxyUrl(dataSourceUid), { 'content-type': 'application/json' });
+    super(getDataSourceProxyUrl(dataSourceUid), { ...DRILLDOWN_HEADERS, 'content-type': 'application/json' });
     this.dataSourceUid = options.dataSourceUid;
   }
 

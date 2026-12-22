@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "프로필 데이터 내보내기",
-    "error-flamegraph-com": "flamegraph.com으로 내보내지 못했습니다!",
     "error-gcx-copy": "클립보드에 gcx 명령을 복사하지 못했습니다!",
     "error-loading-profile": "Flamebearer 프로필 데이터를 불러오는 동안 오류가 발생했습니다!",
     "error-png": "png로 내보내지 못했습니다!",

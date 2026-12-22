@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Profiladatok exportálása",
-    "error-flamegraph-com": "A flamegraph.com webhelyre történő exportálás nem sikerült!",
     "error-gcx-copy": "A gcx-parancs vágólapra másolása nem sikerült!",
     "error-loading-profile": "Hiba történt a flamebearer-profiladatok betöltésekor!",
     "error-png": "A PNG-fájlba történő exportálás nem sikerült!",

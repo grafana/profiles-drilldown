@@ -3,6 +3,8 @@ type DataSourceDef = {
   uid: string;
 };
 
+export const DRILLDOWN_HEADERS = { 'X-Grafana-Caller-Id': 'profiles-drilldown' };
+
 export const PYROSCOPE_DATA_SOURCE: DataSourceDef = Object.freeze({
   type: 'grafana-pyroscope-datasource',
   uid: '$dataSource', // interpolated variable

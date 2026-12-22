@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Exportera profildata",
-    "error-flamegraph-com": "Det gick inte att exportera till flamegraph.com!",
     "error-gcx-copy": "Det gick inte att kopiera gcx-kommandot till urklippet!",
     "error-loading-profile": "Fel vid laddning av Flamebearer-profildata!",
     "error-png": "Det gick inte att exportera till PNG!",

@@ -195,7 +195,6 @@
   },
   "export-menu": {
     "aria-label": "Ekspor data profil",
-    "error-flamegraph-com": "Gagal mengekspor ke flamegraph.com!",
     "error-gcx-copy": "Gagal menyalin perintah gcx ke papan klip!",
     "error-loading-profile": "Terjadi kesalahan saat memuat data profil Flamebearer!",
     "error-png": "Gagal mengekspor ke png!",

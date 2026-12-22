@@ -1,6 +1,11 @@
-import { sceneGraph } from '@grafana/scenes';
+import { sceneGraph, SceneQueryRunner, SplitLayout } from '@grafana/scenes';
 
+import { ServiceNameVariable } from '../../../domain/variables/ServiceNameVariable/ServiceNameVariable';
+import { PYROSCOPE_DATA_SOURCE } from '../../../infrastructure/pyroscope-data-sources';
+import { SceneExploreAllServices } from '../../SceneExploreAllServices/SceneExploreAllServices';
+import { SceneExploreFavorites } from '../../SceneExploreFavorites/SceneExploreFavorites';
 import { SceneExploreServiceFlameGraph } from '../../SceneExploreServiceFlameGraph/SceneExploreServiceFlameGraph';
+import { SceneExploreServiceProfileTypes } from '../../SceneExploreServiceProfileTypes/SceneExploreServiceProfileTypes';
 import { ExplorationType, SceneProfilesExplorer } from '../SceneProfilesExplorer';
 
 jest.mock('../../SceneExploreDiffFlameGraph/SceneExploreDiffFlameGraph', () => {
@@ -31,6 +36,14 @@ jest.mock('@shared/infrastructure/featureFlags/featureFlags', () => ({
 }));
 
 describe('SceneProfilesExplorer', () => {
+  it('identifies Drilldown on Pyroscope queries but not linked Tempo queries', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
+    const profiles = new SceneQueryRunner({ datasource: PYROSCOPE_DATA_SOURCE, queries: [] });
+    const tempo = new SceneQueryRunner({ datasource: { type: 'tempo', uid: 'traces' }, queries: [] });
+    expect(explorer.enrichDataRequest(profiles)?.headers).toEqual({ 'X-Grafana-Caller-Id': 'profiles-drilldown' });
+    expect(explorer.enrichDataRequest(tempo)).toBeNull();
+  });
+
   it('syncs span heatmap URL state without rebuilding the flame graph scene', () => {
     const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
     const buildBodyScene = explorer.buildBodyScene(ExplorationType.FLAME_GRAPH);
@@ -50,4 +63,68 @@ describe('SceneProfilesExplorer', () => {
     expect(setExplorationType).not.toHaveBeenCalled();
     expect(explorer.state.body).toBe(buildBodyScene);
   });
+
+  it('keeps the Favorites exploration type in standalone Drilldown', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
+
+    expect(SceneProfilesExplorer.getExplorationTypeOptions().map((option) => option.value)).toContain(
+      ExplorationType.FAVORITES
+    );
+
+    explorer.updateFromUrl({ explorationType: ExplorationType.FAVORITES });
+
+    expect(explorer.state.explorationType).toBe(ExplorationType.FAVORITES);
+    expect(primaryScene(explorer)).toBeInstanceOf(SceneExploreFavorites);
+  });
+
+  it('hides Favorites when Drilldown is embedded', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid', isEmbedded: true });
+
+    expect(SceneProfilesExplorer.getExplorationTypeOptions(true).map((option) => option.value)).not.toContain(
+      ExplorationType.FAVORITES
+    );
+
+    explorer.updateFromUrl({ explorationType: ExplorationType.FAVORITES });
+
+    expect(explorer.state.explorationType).toBe(ExplorationType.PROFILE_TYPES);
+    expect(primaryScene(explorer)).toBeInstanceOf(SceneExploreServiceProfileTypes);
+  });
+
+  it('keeps All services in standalone Drilldown', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid' });
+
+    expect(SceneProfilesExplorer.getExplorationTypeOptions().map((option) => option.value)).toContain(
+      ExplorationType.ALL_SERVICES
+    );
+
+    explorer.updateFromUrl({ explorationType: ExplorationType.ALL_SERVICES });
+
+    expect(explorer.state.explorationType).toBe(ExplorationType.ALL_SERVICES);
+    expect(primaryScene(explorer)).toBeInstanceOf(SceneExploreAllServices);
+  });
+
+  it('hides All services when Drilldown is embedded and keeps the selected service', () => {
+    const explorer = new SceneProfilesExplorer({ initialDS: 'test-ds-uid', isEmbedded: true });
+    const serviceName = sceneGraph.findByKeyAndType(explorer, 'serviceName', ServiceNameVariable);
+    serviceName.setState({ value: 'checkout' });
+
+    expect(SceneProfilesExplorer.getExplorationTypeOptions(true).map((option) => option.value)).not.toContain(
+      ExplorationType.ALL_SERVICES
+    );
+
+    explorer.updateFromUrl({ explorationType: ExplorationType.ALL_SERVICES });
+
+    expect(explorer.state.explorationType).toBe(ExplorationType.PROFILE_TYPES);
+    expect(primaryScene(explorer)).toBeInstanceOf(SceneExploreServiceProfileTypes);
+    expect(serviceName.state.value).toBe('checkout');
+  });
 });
+
+function primaryScene(explorer: SceneProfilesExplorer) {
+  const body = explorer.state.body;
+  if (!(body instanceof SplitLayout)) {
+    throw new Error('Expected a split layout body');
+  }
+
+  return body.state.primary;
+}
